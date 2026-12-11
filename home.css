@@ -643,6 +643,34 @@ nav.on-light .nav-sub-all a{color:var(--blue);}
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   :is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.founder,.faq-accordion){-webkit-backdrop-filter:var(--glass-frost);backdrop-filter:var(--glass-frost);}
 }
+/* BAKED FROST. A live backdrop blur on every card made scrolling stutter: each one is a
+   blur pass the GPU redoes every frame, and a pricing grid or the team list puts several
+   on screen at once. But the only thing behind these cards is their own band's beams,
+   which never move relative to them, so the blur always gives the same picture. So the
+   card paints that picture itself: the band's beams with their edges already softened
+   (the blur) and a touch more blue (the saturate), lined up to the band by home.js
+   (--fx/--fy/--fw/--fh), under the card's own glass fill. It looks the same and costs
+   nothing to scroll. Until home.js has lined it up, the live blur above stays on. */
+:is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.founder,.faq-accordion).is-baked{
+  --soft:16px;
+  --beam-f:color-mix(in srgb,var(--blue) 10%,transparent);
+  --beam-edge-f:color-mix(in srgb,var(--blue-light) 27%,transparent);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:
+    var(--card-fill,var(--glass-card)),
+    linear-gradient(105deg,transparent calc(var(--b1) - var(--soft)),var(--beam-f) calc(var(--b1) + var(--soft)) calc(var(--b1) + 11% - var(--soft)),var(--beam-edge-f) calc(var(--b1) + 11% + var(--soft)) calc(var(--b1) + 13.5% - var(--soft)),transparent calc(var(--b1) + 13.5% + var(--soft))),
+    linear-gradient(105deg,transparent calc(var(--b2) - var(--soft)),var(--beam-f) calc(var(--b2) + var(--soft)) calc(var(--b2) + 4.5% - var(--soft)),transparent calc(var(--b2) + 4.5% + var(--soft))),
+    var(--beam-base);
+  background-origin:border-box;
+  background-repeat:no-repeat;
+  background-size:100% 100%,var(--fw) var(--fh),var(--fw) var(--fh);
+  background-position:0 0,var(--fx) var(--fy),var(--fx) var(--fy);
+}
+:is(.p-card.pop,.m-card.rec){--card-fill:var(--glass-card-rec);}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.founder,.faq-accordion).is-baked{background:var(--surface);}
+  :is(.p-card.pop,.m-card.rec).is-baked{background:color-mix(in srgb,var(--blue) 5%,var(--surface));}
+}
 
 /* The process steps on the dark band are glass tiles, not ruled lines: the band's blue
    light shows through a thin white fill under the same lit rim as the nav. */

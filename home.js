@@ -329,3 +329,46 @@
     });
   });
 })();
+
+/* Baked frost (home.css, BAKED FROST): each glass card on a light band paints its band's
+   beams itself instead of blurring them live, which is what made scrolling stutter. For
+   that it needs to know where it sits in its band. This measures once, and again whenever
+   a band changes size (the window, fonts loading, a FAQ opening, a view being shown, a card growing),
+   never on scroll. A card is only marked .is-baked once it has been lined up, so until
+   then, or without this script, the live blur stays. */
+(function () {
+  const CARDS = '.p-card, .m-card, .svc-card, .blog-card, .path-card, .team-row, .founder, .faq-accordion';
+  const BEAMS = '.band:not(.band-ink), .page:not(#page-home) > .sec';
+  if (!window.ResizeObserver || !CSS.supports('background-size', 'var(--fw) var(--fh)')) return;
+  const bands = new Map();
+  document.querySelectorAll(CARDS).forEach(function (card) {
+    const band = card.closest('.band, .page > .sec');
+    if (!band || !band.matches(BEAMS)) return;
+    if (!bands.has(band)) bands.set(band, []);
+    bands.get(band).push(card);
+  });
+  if (!bands.size) return;
+  const px = function (n) { return Math.round(n * 100) / 100 + 'px'; };
+  const place = function (band) {
+    const b = band.getBoundingClientRect();
+    if (!b.width || !b.height) return; // a view that is not open has no box yet
+    // read every box first, then write, so it is one layout and not one per card
+    const at = bands.get(band).map(function (card) { return card.getBoundingClientRect(); });
+    band.style.setProperty('--fw', px(b.width));
+    band.style.setProperty('--fh', px(b.height));
+    bands.get(band).forEach(function (card, i) {
+      if (!at[i].width) return;
+      card.style.setProperty('--fx', px(b.left - at[i].left));
+      card.style.setProperty('--fy', px(b.top - at[i].top));
+      card.classList.add('is-baked');
+    });
+  };
+  // a card that changes size can move its neighbours without the band changing size
+  const bandOf = new Map();
+  bands.forEach(function (cards, band) { bandOf.set(band, band); cards.forEach(function (c) { bandOf.set(c, band); }); });
+  const ro = new ResizeObserver(function (entries) {
+    const due = new Set(entries.map(function (e) { return bandOf.get(e.target); }));
+    due.forEach(place);
+  });
+  bandOf.forEach(function (band, el) { ro.observe(el); });
+})();

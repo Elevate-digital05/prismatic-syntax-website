@@ -210,5 +210,10 @@ body:has(.mobile-menu.open) .consent { display:none; }
    so this runs for reduced motion too. */
 .wd { white-space:nowrap; }
 /* capped so a long heading is whole within about 0.7s */
-.ch { display:inline-block; transition:opacity .4s var(--ease-soft), filter .4s var(--ease-soft); transition-delay:calc(min(var(--i), 20) * 15ms); }
-.is-split:not(.is-in) .ch { opacity:0; filter:blur(10px); }
+/* The blur is on the heading, not on each letter: a blur per letter was dozens of filter
+   layers waking at once, right as the heading scrolled in, which showed as a stutter. The
+   letters still arrive one at a time; the heading as a whole sharpens while they do. */
+.ch { display:inline-block; transition:opacity .4s var(--ease-soft); transition-delay:calc(min(var(--i), 20) * 15ms); }
+.is-split { transition:filter .7s var(--ease-soft); }
+.is-split:not(.is-in) { filter:blur(10px); }
+.is-split:not(.is-in) .ch { opacity:0; }

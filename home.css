@@ -554,12 +554,11 @@ footer{position:relative;z-index:1;display:grid;grid-template-columns:1.6fr 1fr 
 /* ── LIGHT GLASS ── the cards on light bands as clear glass rather than flat white: bright
    where the light comes in (top left), thinner and a shade cooler where it leaves, edged
    with a dark hairline outside and a lit rim inside, which is what makes glass read on a
-   light page. No backdrop blur: nothing scrolls behind these, so blur would only cost a
-   PC frames for no visible change. */
-:is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.work-item,.founder){position:relative;isolation:isolate;background:var(--glass-card);border:1px solid var(--glass-card-edge);box-shadow:var(--lift);}
+   light page. They frost the beams of light behind them (LIGHT THROUGH THE PRISM, below). */
+:is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.work-item,.founder,.faq-accordion){position:relative;isolation:isolate;background:var(--glass-card);border:1px solid var(--glass-card-edge);box-shadow:var(--lift);}
 :is(.p-card.pop,.m-card.rec){background:var(--glass-card-rec);border-color:var(--blue);}
-:is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.work-item,.founder)::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;}
-:is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.work-item,.founder)::after{padding:1px;background:var(--glass-rim-light);-webkit-mask:linear-gradient(var(--ink) 0 0) content-box,linear-gradient(var(--ink) 0 0);-webkit-mask-composite:xor;mask:linear-gradient(var(--ink) 0 0) content-box,linear-gradient(var(--ink) 0 0);mask-composite:exclude;}
+:is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.work-item,.founder,.faq-accordion)::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;}
+:is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.work-item,.founder,.faq-accordion)::after{padding:1px;background:var(--glass-rim-light);-webkit-mask:linear-gradient(var(--ink) 0 0) content-box,linear-gradient(var(--ink) 0 0);-webkit-mask-composite:xor;mask:linear-gradient(var(--ink) 0 0) content-box,linear-gradient(var(--ink) 0 0);mask-composite:exclude;}
 /* hairlines inside the glass are tinted, not grey, so they hold on the blue card too */
 :is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.work-item,.founder) .p-feats li{border-top-color:var(--glass-card-edge);}
 :is(nav,.wa-btn,.hero-assure,.contact-form,.info-icon)::after{content:'';position:absolute;inset:0;padding:1px;border-radius:inherit;background:var(--glass-rim);-webkit-mask:linear-gradient(var(--ink) 0 0) content-box,linear-gradient(var(--ink) 0 0);-webkit-mask-composite:xor;mask:linear-gradient(var(--ink) 0 0) content-box,linear-gradient(var(--ink) 0 0);mask-composite:exclude;pointer-events:none;transition:opacity .4s;}
@@ -613,6 +612,54 @@ nav.on-light .nav-sub-all a{color:var(--blue);}
   :is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.faq-accordion,.team-row,.work-item,.founder){border-color:var(--text);}
   :is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.work-item,.founder){background:var(--surface);}
   :is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.work-item,.founder)::after{display:none;}
+}
+
+/* ── LIGHT THROUGH THE PRISM ── glass only reads as glass when there is something behind
+   it to frost, and a flat white band gave the cards nothing. So each light band that holds
+   cards carries two slanted beams of blue light, cut at the slant of the logo's shards
+   (15deg off upright), and the cards blur what passes behind them. The beams have hard
+   edges on purpose: a soft glow looks the same through frosted glass, a sharp edge visibly
+   melts. Gradients only, no images and no blobs, so the decluttered page stays quiet, and
+   blue only: the spectrum still belongs to the hero prism alone. Every text colour holds
+   4.5:1 sitting straight on the brightest stripe (grey is 4.69:1 there on mist), before
+   a card frosts it. The logo strip gets no beams: its tiles move, and blur under moving
+   tiles costs frames. */
+:is(.band:not(.band-ink),.page:not(#page-home)>.sec):has(:is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.faq-accordion)){
+  --beam:color-mix(in srgb,var(--blue) 9%,transparent);
+  --beam-edge:color-mix(in srgb,var(--blue-light) 24%,transparent);
+  background:
+    linear-gradient(105deg,transparent var(--b1),var(--beam) var(--b1) calc(var(--b1) + 11%),var(--beam-edge) 0 calc(var(--b1) + 13.5%),transparent 0),
+    linear-gradient(105deg,transparent var(--b2),var(--beam) var(--b2) calc(var(--b2) + 4.5%),transparent 0),
+    var(--beam-base);
+}
+/* Where the beams fall. Kept at low specificity so a mist band can move them: mist bands
+   take the light from the other side, so two bands in a row never line up. */
+:where(.band,.page>.sec){--b1:56%;--b2:82%;--beam-base:var(--paper);}
+.band-mist{--b1:16%;--b2:4%;--beam-base:var(--mist);}
+@media (max-width:760px){
+  :where(.band,.page>.sec){--b1:48%;--b2:80%;}
+  .band-mist{--b1:20%;--b2:2%;}
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  :is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.founder,.faq-accordion){-webkit-backdrop-filter:var(--glass-frost);backdrop-filter:var(--glass-frost);}
+}
+
+/* The process steps on the dark band are glass tiles, not ruled lines: the band's blue
+   light shows through a thin white fill under the same lit rim as the nav. */
+.proc-steps .step{position:relative;isolation:isolate;padding:22px 22px 24px;border-top:0;border-radius:var(--r-md);background:color-mix(in srgb,var(--surface) 5%,transparent);box-shadow:var(--glass-shine);}
+.proc-steps .step::after{content:'';position:absolute;inset:0;z-index:-1;padding:1px;border-radius:inherit;background:var(--glass-rim);-webkit-mask:linear-gradient(var(--ink) 0 0) content-box,linear-gradient(var(--ink) 0 0);-webkit-mask-composite:xor;mask:linear-gradient(var(--ink) 0 0) content-box,linear-gradient(var(--ink) 0 0);mask-composite:exclude;pointer-events:none;}
+@supports (corner-shape:squircle){ .proc-steps .step,.proc-steps .step::after,.faq-accordion::after{corner-shape:squircle;} }
+
+/* solid and still wherever the glass cannot do its job */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :is(.band:not(.band-ink),.page:not(#page-home)>.sec):has(:is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.faq-accordion)){background:var(--beam-base);}
+  :is(.p-card,.m-card,.svc-card,.blog-card,.path-card,.team-row,.founder,.faq-accordion){-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .faq-accordion{background:var(--surface);}
+  .proc-steps .step{background:var(--ink-2);}
+}
+@media (prefers-contrast:more){
+  .proc-steps .step{box-shadow:0 0 0 1px var(--surface);}
+  :is(.proc-steps .step,.faq-accordion)::after{display:none;}
 }
 
 /* Reduced motion means no MOVEMENT, not a dead page. Windows turns this on whenever

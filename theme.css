@@ -68,6 +68,9 @@
   --glass-fill:color-mix(in srgb,var(--ink) 52%,transparent);
   --glass-fill-light:color-mix(in srgb,var(--surface) 70%,transparent);
   --glass-blur:blur(22px) saturate(190%);
+  /* lighter frost for the cards on light bands: enough to melt the beams' edges behind
+     them (home.css, LIGHT THROUGH THE PRISM) while the card's own fill keeps text crisp */
+  --glass-frost:blur(14px) saturate(160%);
   --glass-edge:color-mix(in srgb,var(--surface) 14%,transparent);
   --glass-rim:linear-gradient(150deg,color-mix(in srgb,var(--surface) 62%,transparent),color-mix(in srgb,var(--surface) 12%,transparent) 32%,color-mix(in srgb,var(--surface) 4%,transparent) 58%,color-mix(in srgb,var(--surface) 34%,transparent));
   --glass-shine:inset 0 1px 0 color-mix(in srgb,var(--surface) 18%,transparent),0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent);

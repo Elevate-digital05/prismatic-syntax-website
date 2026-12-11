@@ -53,6 +53,7 @@ Since September 2026 the site follows iOS 27's Liquid Glass, matched against a s
 
 - **Glass is clear, with a bright rim.** Floating things (the nav bar, mobile menu, WhatsApp button) and the cards on dark bands are blurred glass with a 1px rim that is brightest at the corners, not a flat tint or a drop shadow.
 - **Glass follows what is behind it.** The nav is dark glass over dark sections and frosted white over light ones (`home.js` switches it). Dark bands carry a soft blue light for the glass to pick up.
+- **Light through the prism.** Since December 2026 the light bands that hold cards carry two slanted beams of blue light, at the slant of the logo's shards, and their cards frost what passes behind them. Gradients only, blue only, hard-edged so the frost shows; the process steps on the dark band are glass tiles. No images and no blobs, which the October 2026 declutter removed.
 - **Switched on means bright.** The current nav item is a white pill with dark text, like an iOS toggle that is on.
 - **Corners nest and curve.** Cards and panels use `--r-lg`, things inside them `--r-md` or `--r-sm`; buttons, tags and nav controls are capsules; icon buttons are circles. Browsers that support `corner-shape` draw Apple's continuous curves.
 - **Everything speaks in sentence case.** Headlines, buttons, nav, tags, form labels and card titles; only small section labels keep capitals, like widget labels.

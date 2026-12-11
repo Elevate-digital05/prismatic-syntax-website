@@ -258,7 +258,7 @@ html.splashing .splash{position:fixed;inset:0;z-index:1000;display:flex;align-it
 .founder-name span{white-space:nowrap;}
 .founder-bio{font-size:var(--fs-body-sm);line-height:1.7;color:var(--grey);}
 /* one column per person (five), or the row ends short of the card; 3 + 2 and 2-up below */
-.team-row{display:grid;grid-template-columns:repeat(5,1fr);gap:28px 24px;list-style:none;padding:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);}
+.team-row{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 24px;list-style:none;padding:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);}
 .team-name{font:600 var(--fs-title)/1.3 var(--f-display);letter-spacing:-.01em;}
 .team-role{margin-top:6px;font-size:var(--fs-meta);line-height:1.5;color:var(--grey);}
 

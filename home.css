@@ -712,3 +712,85 @@ button.hamburger{background:none;border:0;}
 
 .faq-q-accordion:focus-visible{outline-offset:4px;border-radius:var(--r-xs);}
 .sec-h+.faq-accordion{margin-top:32px;}
+
+/* ── AGENCY LAYOUT (homepage, December 2026) ── the home view of / set the way the
+   leading studios set theirs (Locomotive, Cuberto, Fantasy, Work & Co, darkroom, Clay):
+   one huge plain statement, numbered section labels on a hairline, more air between
+   sections, services as a numbered typographic list rather than a card grid, proof as
+   a quiet logo row, and a footer that opens with the address to write to. Scoped to
+   body.home-intl so /south-africa keeps its own layout until this is chosen there too.
+   Colour, type families and the glass stay the brand's (theme.css). */
+.home-intl{--fs-display:clamp(40px,5.6vw + 12px,116px);--fs-heading:clamp(36px,4.4vw,76px);}
+
+/* Hero: the statement carries the screen. Bigger, tighter, one short line under it. */
+.home-intl .hero h1{margin-top:26px;line-height:.95;letter-spacing:-.045em;}
+.home-intl .hero-sub{max-width:36em;margin-top:30px;}
+.home-intl .hero-ctas{margin-top:40px;}
+@media (min-width:1081px){ .home-intl .hero-in>h1{max-width:min(1120px,74vw);} }
+
+/* Sections: more air, and each opens with a numbered label on a hairline, the way the
+   studios pace a page one idea at a time. The number counts the home view's sections. */
+.home-intl #page-home{counter-reset:sec;}
+.home-intl #page-home .sec{padding-block:clamp(88px,10vw,168px);}
+.home-intl #page-home .sec-lbl{counter-increment:sec;display:flex;align-items:baseline;gap:14px;margin-bottom:clamp(28px,3vw,44px);padding-top:18px;border-top:1px solid var(--line);color:var(--text);}
+.home-intl #page-home .sec-lbl::before{content:'(' counter(sec,decimal-leading-zero) ')';font-variant-numeric:tabular-nums;color:var(--grey);}
+.home-intl #page-home .band-ink .sec-lbl{border-top-color:var(--line-dark);color:var(--surface);}
+.home-intl #page-home .band-ink .sec-lbl::before{color:var(--grey-dark);}
+.home-intl #page-home .sec-h{line-height:1;letter-spacing:-.04em;}
+.home-intl #page-home .sec-top{margin-bottom:clamp(48px,5vw,80px);}
+
+/* Proof with restraint: the client logos as one quiet row, no tiles. Mono until
+   hovered, so seven different brand colours do not compete with the page's one blue. */
+.home-intl #page-home #work .sec{padding-block:clamp(56px,6vw,96px);}
+.home-intl #page-home .work-item{min-height:96px;padding:12px 28px;background:none;border:0;border-radius:0;box-shadow:none;}
+.home-intl #page-home .work-item+.work-item{border-left:1px solid var(--line);}
+.home-intl #page-home .work-item::after{display:none;}
+.home-intl #page-home .work-item img{max-height:52px;filter:grayscale(1);opacity:.62;transition:opacity .2s,filter .2s;}
+@media (hover:hover) and (pointer:fine){ .home-intl #page-home .work-item:hover img{filter:none;opacity:1;} }
+
+/* Start here: three numbered rows on hairlines, not three cards. Number, the big word
+   with the visitor's own words above it, what it is, and where it goes. */
+.path-list{border-bottom:1px solid var(--line);}
+.path-row{display:grid;grid-template-columns:72px minmax(0,1.05fr) minmax(0,1.25fr) auto;align-items:center;gap:20px clamp(24px,3vw,56px);padding:clamp(28px,3vw,44px) 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;}
+.path-n{align-self:start;padding-top:6px;font:500 var(--fs-label)/1 var(--f-display);letter-spacing:.08em;font-variant-numeric:tabular-nums;color:var(--grey);}
+.path-head{display:flex;flex-direction:column;}
+.path-row .path-v{margin:10px 0 0;font-size:clamp(44px,5.4vw,92px);line-height:.95;letter-spacing:-.045em;}
+.path-row .path-d{font-size:var(--fs-body);line-height:1.65;}
+.path-row .path-go{margin-top:0;white-space:nowrap;}
+.path-row:hover .path-v,.path-row:focus-visible .path-v{color:var(--blue);}
+.path-row:focus-visible{outline:2px solid var(--blue);outline-offset:6px;border-radius:var(--r-xs);}
+@media (hover:hover) and (pointer:fine){ .path-row:hover .path-go{transform:translateX(6px);} }
+@media (max-width:900px){
+  .path-row{grid-template-columns:48px minmax(0,1fr);}
+  .path-row :is(.path-d,.path-go){grid-column:2;}
+}
+
+/* How it works: the steps as an editorial row with big numerals on hairlines, not
+   four glass tiles. The band keeps its blue light. */
+.home-intl #page-home .proc-steps .step{padding:24px 0 0;background:none;border-top:1px solid var(--line-dark);border-radius:0;box-shadow:none;}
+.home-intl #page-home .proc-steps .step::after{display:none;}
+.home-intl #page-home .proc-steps .step-n{margin-bottom:28px;font:600 clamp(44px,4.4vw,72px)/1 var(--f-display);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--blue-light);}
+.home-intl #page-home .proc-steps .step-nm{font-size:clamp(18px,1.4vw,22px);}
+
+/* The team: a plain roster on hairlines, the way studios list people, on a clean band
+   (no beams: with no glass left to frost them they would only sit behind the names). */
+.home-intl #page-home #team{background:var(--paper);}
+.home-intl #page-home .team-row{gap:0 clamp(24px,3vw,48px);padding:0;background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+.home-intl #page-home .team-row::after{display:none;}
+.home-intl #page-home .team-row li{padding:22px 0 24px;border-top:1px solid var(--line);}
+.home-intl #page-home .founder{max-width:30em;padding:0;background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+.home-intl #page-home .founder::after{display:none;}
+
+/* The closing call: the same scale as the hero, so the page ends on a statement. */
+.home-intl .cta-banner{padding-block:clamp(96px,11vw,176px);}
+
+/* The footer opens with the address to write to, set large, and the studio's clock. */
+.foot-big{grid-column:1/-1;padding-bottom:clamp(40px,5vw,72px);margin-bottom:clamp(8px,1vw,16px);border-bottom:1px solid var(--line-dark);}
+.foot-mail{position:relative;display:inline-block;max-width:100%;font:700 clamp(24px,6.4vw,104px)/1 var(--f-display);letter-spacing:-.045em;color:var(--surface);text-decoration:none;overflow-wrap:anywhere;}
+.foot-mail::after{content:'';position:absolute;left:0;right:0;bottom:-.08em;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease);}
+.foot-mail:focus-visible::after{transform:scaleX(1);}
+@media (hover:hover) and (pointer:fine){ .foot-mail:hover::after{transform:scaleX(1);} }
+.foot-now{margin-top:22px;font-size:var(--fs-small);color:var(--grey-dark);}
+.foot-now time{font-variant-numeric:tabular-nums;color:var(--surface);}
+@media (max-width:1080px){ footer>.foot-big+div{grid-column:1/-1;} }
+@media (prefers-reduced-motion:reduce){ .path-row:hover .path-go{transform:none;} }

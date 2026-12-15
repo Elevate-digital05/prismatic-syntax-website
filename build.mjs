@@ -743,10 +743,10 @@ const intlMobServices = SERVICES.map(s => `    <a class="mob-sub" href="${INTL_R
 const intlPaths = `      <div class="sec-lbl">Start here</div>
       <h2 class="sec-h">Build it. Keep it running. Grow it.</h2>
       <p class="sec-sub">Every business is at a different stage. Pick the one that sounds like you and we will take you straight to it.</p>
-      <div class="paths-grid">
-        <a class="path-card" href="#packages"><span class="path-q">"I need a website"</span><span class="path-v">Build.</span><span class="path-d">A new site designed and built from scratch, or a full redesign of the one you have. From <strong>${usd(USD_PACKAGES.Starter)}</strong>, live in about two weeks.</span><span class="path-go">See packages →</span></a>
-        <a class="path-card" href="#retainers"><span class="path-q">"I already have a site"</span><span class="path-v">Maintain.</span><span class="path-d">Hosting, backups, security and the small content changes, handled every month so it never quietly breaks. From <strong>${usd(USD_RETAINER_FROM)}</strong> a month.</span><span class="path-go">See care plans →</span></a>
-        <a class="path-card" href="#services"><span class="path-q">"I need more enquiries"</span><span class="path-v">Grow.</span><span class="path-d">SEO, your Google Business Profile and copy that turns the people already finding you into enquiries.</span><span class="path-go">See what's involved →</span></a>
+      <div class="path-list">
+        <a class="path-row" href="#packages"><span class="path-n">01</span><span class="path-head"><span class="path-q">"I need a website"</span><span class="path-v">Build.</span></span><span class="path-d">A new site designed and built from scratch, or a full redesign of the one you have. From <strong>${usd(USD_PACKAGES.Starter)}</strong>, live in about two weeks.</span><span class="path-go">See packages →</span></a>
+        <a class="path-row" href="#retainers"><span class="path-n">02</span><span class="path-head"><span class="path-q">"I already have a site"</span><span class="path-v">Maintain.</span></span><span class="path-d">Hosting, backups, security and the small content changes, handled every month so it never quietly breaks. From <strong>${usd(USD_RETAINER_FROM)}</strong> a month.</span><span class="path-go">See care plans →</span></a>
+        <a class="path-row" href="#services"><span class="path-n">03</span><span class="path-head"><span class="path-q">"I need more enquiries"</span><span class="path-v">Grow.</span></span><span class="path-d">SEO, your Google Business Profile and copy that turns the people already finding you into enquiries.</span><span class="path-go">See what's involved →</span></a>
       </div>`;
 
 // USD figures are Kabelo's to set in lib/pricing-usd.js, never converted from

@@ -124,7 +124,7 @@
 /* The splash (home.css) plays on every load of an entry page, refreshes included (owner's choice, November 2026), and never for reduced motion. */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('splashing');</script>
 </head>
-<body>
+<body class="home-intl">
 <div class="splash" aria-hidden="true"><span>Prismatic</span><i></i><span>Syntax</span></div>
 
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -199,12 +199,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
     <div class="hero-in">
       <p class="eyebrow"><span>Hand-built websites. No&nbsp;templates, no&nbsp;lock-in.</span></p>
       <h1>See your homepage design <span class="hl">before you pay&nbsp;anything.</span></h1>
-      <p class="hero-sub">One team for your website, brand, copy and video, for trades, clinics, studios and consultancies. Most sites launch in about two weeks, and at handover the files, the content and the domain are yours.</p>
+      <p class="hero-sub">Websites, brand, copy and video for trades, clinics, studios and consultancies. Hand-built, live in about two weeks once your content lands, and yours to keep.</p>
       <div class="hero-ctas">
         <a href="#contact" class="btn-primary">Get your free concept</a>
-        <a href="#process" class="btn-link">See how we work</a>
+        <a href="#process" class="btn-link">See how we work →</a>
       </div>
-      <p class="hero-assure"><strong>The free concept:</strong> after a short call, we build a working homepage at a private link, usually within one to two days. If you do not want to go ahead after seeing it, you owe nothing.</p>
     </div>
   </div>
 
@@ -233,10 +232,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
       <div class="sec-lbl">Start here</div>
       <h2 class="sec-h">Build it. Keep it running. Grow it.</h2>
       <p class="sec-sub">Every business is at a different stage. Pick the one that sounds like you and we will take you straight to it.</p>
-      <div class="paths-grid">
-        <a class="path-card" href="#packages"><span class="path-q">"I need a website"</span><span class="path-v">Build.</span><span class="path-d">A new site designed and built from scratch, or a full redesign of the one you have. From <strong>$1,900</strong>, live in about two weeks.</span><span class="path-go">See packages →</span></a>
-        <a class="path-card" href="#retainers"><span class="path-q">"I already have a site"</span><span class="path-v">Maintain.</span><span class="path-d">Hosting, backups, security and the small content changes, handled every month so it never quietly breaks. From <strong>$300</strong> a month.</span><span class="path-go">See care plans →</span></a>
-        <a class="path-card" href="#services"><span class="path-q">"I need more enquiries"</span><span class="path-v">Grow.</span><span class="path-d">SEO, your Google Business Profile and copy that turns the people already finding you into enquiries.</span><span class="path-go">See what's involved →</span></a>
+      <div class="path-list">
+        <a class="path-row" href="#packages"><span class="path-n">01</span><span class="path-head"><span class="path-q">"I need a website"</span><span class="path-v">Build.</span></span><span class="path-d">A new site designed and built from scratch, or a full redesign of the one you have. From <strong>$1,900</strong>, live in about two weeks.</span><span class="path-go">See packages →</span></a>
+        <a class="path-row" href="#retainers"><span class="path-n">02</span><span class="path-head"><span class="path-q">"I already have a site"</span><span class="path-v">Maintain.</span></span><span class="path-d">Hosting, backups, security and the small content changes, handled every month so it never quietly breaks. From <strong>$300</strong> a month.</span><span class="path-go">See care plans →</span></a>
+        <a class="path-row" href="#services"><span class="path-n">03</span><span class="path-head"><span class="path-q">"I need more enquiries"</span><span class="path-v">Grow.</span></span><span class="path-d">SEO, your Google Business Profile and copy that turns the people already finding you into enquiries.</span><span class="path-go">See what's involved →</span></a>
       </div>
 <!--/BUILD:intl-paths-->
     </div>
@@ -464,6 +463,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
 </main>
 
 <footer>
+  <div class="foot-big">
+    <p class="foot-h">Start a project</p>
+    <a class="foot-mail" href="mailto:info@prismaticsyntax.com">info@prismaticsyntax.com</a>
+    <p class="foot-now"><span class="foot-clock" hidden>Studio time <time id="studio-time"></time> SAST (UTC+2) · </span>We reply within one working day.</p>
+  </div>
   <div>
     <img class="logo-lockup" src="/brand/logo-on-dark.svg" alt="Prismatic Syntax" width="270" height="62">
     <p class="foot-desc">Custom websites for service businesses. Built by hand, yours to keep.</p>
@@ -521,6 +525,15 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
     entries.forEach(function (e) { seen.contact = e.isIntersecting; });
     showFloat();
   }).observe(document.getElementById('contact'));
+
+  /* The studio's own clock in the footer, so a visitor abroad sees what time it is here
+     before they write. Hidden until this runs, so without JS there is no stale time. */
+  const clock = document.getElementById('studio-time');
+  if (clock) {
+    const tick = function () { clock.textContent = new Date(Date.now() + 2 * 36e5).toISOString().slice(11, 16); };
+    tick(); setInterval(tick, 30000);
+    clock.parentElement.hidden = false;
+  }
 
   /* Five views in one page, as on /south-africa: Home, Services, Packages, Blog, Contact.
      A hash names a view (#packages) or anything inside one (#retainers, #faq, and the

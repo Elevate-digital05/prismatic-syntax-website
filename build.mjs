@@ -683,19 +683,19 @@ function inject(text, key, body, file) {
   return text.slice(0, i + open.length) + '\n' + body + '\n' + text.slice(j);
 }
 
-// The service cards on /south-africa, and the same cards on / pointing at /international.
-const svcCards = (R, indent) => SERVICES.map(s => {
-  return `${indent}<a class="svc-card" href="${R.path(s.slug)}">` +
-    `<div class="svc-icon" aria-hidden="true">${icon(s.icon, 22)}</div>` +
-    `<div class="svc-name">${esc(s.name)}</div>` +
-    `<div class="svc-desc">${esc(s.cardDesc)}</div>` +
-    `<ul class="svc-list">${s.cardList.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` +
-    `<span class="svc-more">Read more →</span></a>`;
-}).join('\n');
-const homeCards = svcCards(ZA, '      ');
+// The Services view on /south-africa: one numbered row per service, as on /.
+const pad2 = i => String(i + 1).padStart(2, '0');
+const homeCards = SERVICES.map((s, i) => `        <a class="svc-row" href="${ZA.path(s.slug)}">` +
+  `<span class="svc-n">${pad2(i)}</span>` +
+  `<span class="svc-name">${esc(s.name)}</span>` +
+  `<span class="svc-desc">${esc(s.cardDesc)}</span>` +
+  `<span class="svc-tags">${s.cardList.slice(0, 3).map(esc).join(' · ')}</span>` +
+  `<span class="svc-go" aria-hidden="true">→</span></a>`).join('\n');
+// The home view's short index of services on /south-africa: names only.
+const saHomeServices = SERVICES.map((s, i) => `          <li><a href="${ZA.path(s.slug)}"><span class="idx-n">${pad2(i)}</span><span class="idx-name">${esc(s.name)}</span><span class="idx-go" aria-hidden="true">→</span></a></li>`).join('\n');
 
 const footerServices = SERVICES.map(s =>
-  `      <li><a href="/services/${s.slug}">${esc(s.nav)}</a></li>`).join('\n');
+  `          <li><a href="/services/${s.slug}">${esc(s.nav)}</a></li>`).join('\n');
 
 /* Package features, baked into the package cards rather than rendered at
    runtime. They used to be filled in by JavaScript on load, which meant the
@@ -811,6 +811,7 @@ export function build({ write = true } = {}) {
   let index = readFileSync('south-africa.html', 'utf8');
   index = inject(index, 'svc-grid', homeCards, 'south-africa.html');
   index = inject(index, 'work-wall-sa', workWall, 'south-africa.html');
+  index = inject(index, 'sa-home-services', saHomeServices, 'south-africa.html');
   index = inject(index, 'foot-services', footerServices, 'south-africa.html');
   index = inject(index, 'nav-services', navServices, 'south-africa.html');
   index = inject(index, 'mob-services', mobServices, 'south-africa.html');

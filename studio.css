@@ -28,8 +28,9 @@ ul, ol { padding: 0; list-style: none; }
 .band-ink :focus-visible, .hero :focus-visible, footer :focus-visible, .mobile-menu :focus-visible { outline-color: var(--blue-light); }
 
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad); }
-.page { display: none; }
-.page.active { display: block; }
+/* Views hide only once JS runs (.js-ready), so a crawler without JS sees all five. */
+.js-ready .page { display: none; }
+.js-ready .page.active { display: block; }
 
 .skip-link { position: fixed; left: 16px; top: -60px; z-index: 400; padding: 12px 18px; border-radius: var(--r-pill); background: var(--blue); color: #fff; font: 600 14px/1 var(--f-display); }
 .skip-link:focus { top: 16px; }
@@ -266,6 +267,10 @@ nav.on-light .nav-sub-all { border-top-color: var(--line); }
 .field-hint, .char-count { margin-top: 8px; font-size: var(--fs-meta); color: var(--grey-dark); }
 .btn-submit { margin-top: 4px; }
 .btn-submit:disabled { opacity: .6; cursor: wait; }
+.form-consent { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 24px; font-size: var(--fs-meta); color: var(--grey-dark); cursor: pointer; }
+.form-consent input { margin-top: 3px; accent-color: var(--blue); }
+.form-consent a { text-decoration: underline; text-underline-offset: 3px; }
+.contact-wa { margin-top: 28px; }
 .form-notice { margin-top: 18px; font-size: var(--fs-meta); color: var(--grey-dark); }
 .form-notice a, #contact-status a { text-decoration: underline; text-underline-offset: 3px; }
 #contact-status.is-error { margin-top: 16px; font-size: var(--fs-small); color: var(--alert); }

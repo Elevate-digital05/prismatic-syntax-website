@@ -8,6 +8,7 @@
    (the hero, then the band further down) costs about what a single one costs: you can
    never see both at once. It also lowers its resolution on a GPU that can't keep up,
    and leaves just the glow behind where WebGL2 is not available.
+   Press and hold in the hero to split it apart (studio.css has the hint).
    For reduced motion it moves at half pace and ignores the pointer rather than
    freezing: Windows reports reduced motion whenever its "Animation effects" switch
    is off, and a still frame left the glass looking broken on those PCs. */
@@ -27,10 +28,9 @@ uniform vec4 uDrop[5];
 uniform vec3 uInk;
 uniform vec3 uBlue;
 uniform vec3 uSky;
+uniform float uSplit;
 out vec4 outColor;
 
-const float BOUND = 1.32;
-const float LENS = 0.33;
 const vec3 EYE = vec3(0.0, 0.0, 4.0);
 
 float smin(float a, float b, float k) {
@@ -73,6 +73,8 @@ vec3 spectrum(float t) {
 }
 
 void main() {
+  // pressing and holding splits the form: the camera pulls back to keep the pieces in frame
+  float BOUND = 1.32 + 0.5 * uSplit, LENS = 0.33 * (1.0 + 0.45 * uSplit);
   vec2 uv = (2.0 * gl_FragCoord.xy - uRes) / min(uRes.x, uRes.y);
   vec3 rd = normalize(vec3(uv * LENS, -1.0));
   // most pixels miss the sphere the form lives in, and stop here
@@ -121,7 +123,7 @@ void main() {
   vec3 light = vec3(0.0), weight = vec3(0.0);
   for (int i = 0; i < 6; i++) {
     float k = (float(i) + 0.5) / 6.0;
-    vec3 ray = refract(inside, m, 1.40 + 0.14 * k);
+    vec3 ray = refract(inside, m, 1.40 + (0.16 + 0.34 * uSplit) * k);
     if (dot(ray, ray) == 0.0) ray = reflect(inside, m);
     vec3 w = spectrum(k);
     light += studio(ray) * w;
@@ -186,7 +188,7 @@ void main() {
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
     const u = name => gl.getUniformLocation(program, name);
-    const loc = { res: u('uRes'), time: u('uTime'), drop: u('uDrop') };
+    const loc = { res: u('uRes'), time: u('uTime'), drop: u('uDrop'), split: u('uSplit') };
     gl.uniform3fv(u('uInk'), INK);
     gl.uniform3fv(u('uBlue'), BLUE);
     gl.uniform3fv(u('uSky'), SKY);
@@ -211,6 +213,25 @@ void main() {
       });
       hero.addEventListener('pointerleave', function () { tilt.tx = 0; tilt.ty = 0; });
     }
+    // Press and hold anywhere in the hero that isn't a control and the glass splits into
+    // its droplets, the spectrum widening as it goes; let go and it melts back together.
+    // It is the visitor's own action, so it runs for reduced motion too.
+    const split = { v: 0, target: 0, shown: -1 };
+    const ring = hero && hero.querySelector('.hold-ring');
+    if (hero) {
+      const release = function () { split.target = 0; hero.classList.remove('is-holding'); };
+      hero.addEventListener('pointerdown', function (e) {
+        if (e.button > 0 || e.target.closest('a, button, input, textarea, select, label, summary')) return;
+        split.target = 1;
+        hero.classList.add('is-holding');
+      });
+      window.addEventListener('pointerup', release);
+      window.addEventListener('pointercancel', release);
+      hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') release(); });
+      // a long press on a phone would otherwise open the text menu
+      hero.addEventListener('contextmenu', function (e) { if (split.target) e.preventDefault(); });
+    }
+    let spinExtra = 0;
 
     // ponytail: quality only ever steps down; a GPU that struggled once keeps the lighter load
     let quality = 1, slow = 0, last = 0;
@@ -230,19 +251,30 @@ void main() {
 
       tilt.x += (tilt.tx - tilt.x) * 0.05;
       tilt.y += (tilt.ty - tilt.y) * 0.05;
-      const spin = t * 0.12;
-      place(0, 0.06 * Math.sin(t * 0.4), 0.05 * Math.sin(t * 0.33), 0.06 * Math.cos(t * 0.37), 0.56 + 0.03 * Math.sin(t * 0.7), spin);
+      // gathers slowly while held, springs back faster on release
+      split.v += (split.target - split.v) * (split.target > split.v ? 0.035 : 0.07);
+      if (split.v < 0.001) split.v = 0;
+      const s = split.v * split.v * (3 - 2 * split.v);
+      spinExtra += s * 0.025;
+      const spin = t * 0.12 + spinExtra;
+      place(0, 0.06 * Math.sin(t * 0.4), 0.05 * Math.sin(t * 0.33), 0.06 * Math.cos(t * 0.37), (0.56 + 0.03 * Math.sin(t * 0.7)) * (1 - 0.3 * s), spin);
       DROPS.forEach(function (d, i) {
         const a = t * d[0] + d[1];
-        const reach = d[3] * (0.62 + 0.38 * (0.5 + 0.5 * Math.sin(t * 0.41 + d[1] * 1.7)));
-        const x = Math.cos(a) * reach, y = 0.12 * Math.sin(t * 0.5 + d[1]), z = Math.sin(a) * reach;
+        const reach = d[3] * (0.62 + 0.38 * (0.5 + 0.5 * Math.sin(t * 0.41 + d[1] * 1.7))) * (1 + 0.55 * s);
+        const x = Math.cos(a) * reach, y = 0.12 * Math.sin(t * 0.5 + d[1]) + 0.3 * s * Math.sin(d[1] * 2.3), z = Math.sin(a) * reach;
         const cl = Math.cos(d[2]), sl = Math.sin(d[2]);
-        place(i + 1, x * cl - y * sl, x * sl + y * cl, z, d[4] * (0.9 + 0.1 * Math.sin(t * 0.6 + d[1])), spin);
+        place(i + 1, x * cl - y * sl, x * sl + y * cl, z, d[4] * (0.9 + 0.1 * Math.sin(t * 0.6 + d[1])) * (1 - 0.1 * s), spin);
       });
+      if (ring && Math.abs(split.v - split.shown) > 0.004) {
+        split.shown = split.v;
+        ring.style.setProperty('--hold', split.v.toFixed(3));
+        hero.classList.toggle('is-split', split.v > 0.6);
+      }
 
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(loc.res, w, h);
       gl.uniform1f(loc.time, t);
+      gl.uniform1f(loc.split, s);
       gl.uniform4fv(loc.drop, drops);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       canvas.classList.add('is-drawn');

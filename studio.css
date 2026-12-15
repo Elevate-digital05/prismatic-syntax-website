@@ -380,3 +380,55 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
   nav, .mobile-menu, .hero-media, .cta-float { display: none; }
   .page { display: block; }
 }
+
+/* ── the immersive hero (December 2026, after studying resn.co.nz) ──
+   The glass takes the middle of the screen and the type sits around it, as on the
+   immersive studio sites. Press and hold splits it apart (prism.js); the ring fills while
+   held. The grain is one static image, never animated, and there is no backdrop-filter
+   anywhere: the live blur is what stuttered on scroll (fixed December 11). */
+.hero { background: radial-gradient(120% 80% at 50% 44%, color-mix(in srgb, var(--blue) 9%, var(--ink)) 0%, var(--ink) 62%); }
+.hero::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .07; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px; }
+.hero-media { --pw: min(92vw, 96svh, 1000px); top: 48%; left: calc(50% - var(--pw) / 2); right: auto; width: var(--pw); }
+.hero-in { z-index: 1; }
+.hero-assure { z-index: 1; }
+.hero.is-holding { -webkit-user-select: none; user-select: none; cursor: grabbing; }
+
+.hero-hold { position: absolute; z-index: 3; top: 50%; right: var(--pad); display: flex; align-items: center; gap: 14px; translate: 0 -50%; font: 500 var(--fs-label)/1.35 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--grey-dark); pointer-events: none; transition: opacity .5s var(--ease); }
+.hero-hold .h-touch { display: none; }
+.hold-ring { flex: none; width: 40px; height: 40px; }
+.hold-ring svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
+.hold-ring circle { fill: none; stroke: var(--line-dark); stroke-width: 1.5; }
+.hold-ring .hold-arc { stroke: var(--blue-light); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--hold, 0)); }
+.hero.is-split .hero-hold { opacity: .35; }
+/* no glass (no WebGL2), nothing to hold */
+.hero:has(.prism-canvas[hidden]) .hero-hold { display: none; }
+
+/* a ring that trails the pointer on mouse screens; the real cursor stays */
+.cursor { position: fixed; left: 0; top: 0; z-index: 500; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid var(--blue); border-radius: 50%; pointer-events: none; transition: scale .35s var(--ease), background-color .35s var(--ease), opacity .3s; }
+.cursor.is-link { scale: 1.9; background: color-mix(in srgb, var(--blue) 12%, transparent); }
+.cursor.is-hold { scale: 2.6; border-color: var(--blue-light); }
+.cursor.is-out { opacity: 0; }
+
+/* the hero arrives in steps on load, the way the immersive sites open */
+@media (prefers-reduced-motion: no-preference) {
+  .js-ready .hero-meta, .js-ready .hero h1, .js-ready .hero-foot, .js-ready .hero-assure { animation: hero-rise 1s var(--ease) both; }
+  .js-ready .hero h1 { animation-delay: .08s; }
+  .js-ready .hero-foot { animation-delay: .22s; }
+  .js-ready .hero-assure { animation-delay: .34s; }
+  .js-ready .hero-hold { animation: hero-fade 1s .7s var(--ease) both; }
+  @keyframes hero-rise { from { opacity: 0; translate: 0 26px; } }
+  @keyframes hero-fade { from { opacity: 0; } }
+}
+
+@media (max-width: 1080px) {
+  .hero-media { --pw: min(128vw, 86svh); top: 40%; opacity: .9; }
+}
+@media (max-width: 760px) {
+  .hero-hold { top: calc(var(--nav-h) + 76px); translate: none; gap: 10px; }
+  .hold-ring { width: 32px; height: 32px; }
+}
+@media (hover: none) {
+  .hero-hold .h-fine { display: none; }
+  .hero-hold .h-touch { display: inline; }
+}
+@media print { .hero-hold, .cursor { display: none; } }

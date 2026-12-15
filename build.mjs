@@ -736,18 +736,24 @@ const sitemapEntries = [...SERVICES.map(s => [ZA.path(s.slug), SERVICES_LASTMOD]
    index.html is the international studio page; everything written for South
    African trades lives on south-africa.html. Each service links to its
    international page at /international/<slug>, in USD, never to the rand one. */
-const intlServices = svcCards(INTL_R, '        ');
+const two = i => String(i + 1).padStart(2, '0');
+// The Services view: one numbered row per service, in type, no icons or boxes.
+const intlServices = SERVICES.map((s, i) => `        <a class="svc-row" href="${INTL_R.path(s.slug)}">` +
+  `<span class="svc-n">${two(i)}</span>` +
+  `<span class="svc-name">${esc(s.name)}</span>` +
+  `<span class="svc-desc">${esc(s.cardDesc)}</span>` +
+  `<span class="svc-tags">${s.cardList.slice(0, 3).map(esc).join(' · ')}</span>` +
+  `<span class="svc-go" aria-hidden="true">→</span></a>`).join('\n');
+// The home view's short index of services: names only.
+const intlHomeServices = SERVICES.map((s, i) => `          <li><a href="${INTL_R.path(s.slug)}"><span class="idx-n">${two(i)}</span><span class="idx-name">${esc(s.name)}</span><span class="idx-go" aria-hidden="true">→</span></a></li>`).join('\n');
+// The footer's Services column.
 const intlNavServices = SERVICES.map(s => `        <li><a href="${INTL_R.path(s.slug)}">${esc(s.nav)}</a></li>`).join('\n');
+const intlFootServices = SERVICES.map(s => `          <li><a href="${INTL_R.path(s.slug)}">${esc(s.nav)}</a></li>`).join('\n');
 const intlMobServices = SERVICES.map(s => `    <a class="mob-sub" href="${INTL_R.path(s.slug)}">${esc(s.nav)}</a>`).join('\n');
-// "Start here" on the home view, as on /south-africa, with the starting figures from lib/pricing-usd.js.
-const intlPaths = `      <div class="sec-lbl">Start here</div>
-      <h2 class="sec-h">Build it. Keep it running. Grow it.</h2>
-      <p class="sec-sub">Every business is at a different stage. Pick the one that sounds like you and we will take you straight to it.</p>
-      <div class="paths-grid">
-        <a class="path-card" href="#packages"><span class="path-q">"I need a website"</span><span class="path-v">Build.</span><span class="path-d">A new site designed and built from scratch, or a full redesign of the one you have. From <strong>${usd(USD_PACKAGES.Starter)}</strong>, live in about two weeks.</span><span class="path-go">See packages →</span></a>
-        <a class="path-card" href="#retainers"><span class="path-q">"I already have a site"</span><span class="path-v">Maintain.</span><span class="path-d">Hosting, backups, security and the small content changes, handled every month so it never quietly breaks. From <strong>${usd(USD_RETAINER_FROM)}</strong> a month.</span><span class="path-go">See care plans →</span></a>
-        <a class="path-card" href="#services"><span class="path-q">"I need more enquiries"</span><span class="path-v">Grow.</span><span class="path-d">SEO, your Google Business Profile and copy that turns the people already finding you into enquiries.</span><span class="path-go">See what's involved →</span></a>
-      </div>`;
+// Three ways in on the home view, with the starting figures from lib/pricing-usd.js.
+const intlPaths = `        <a class="way" href="#packages"><span class="way-n">01</span><span class="way-q">“I need a website”</span><span class="way-v">Build</span><span class="way-d">A new site or a full redesign. From <strong>${usd(USD_PACKAGES.Starter)}</strong>.</span><span class="way-go" aria-hidden="true">→</span></a>
+        <a class="way" href="#retainers"><span class="way-n">02</span><span class="way-q">“I already have a site”</span><span class="way-v">Maintain</span><span class="way-d">Hosting, backups and small changes, every month. From <strong>${usd(USD_RETAINER_FROM)}</strong> a month.</span><span class="way-go" aria-hidden="true">→</span></a>
+        <a class="way" href="#services"><span class="way-n">03</span><span class="way-q">“I need more enquiries”</span><span class="way-v">Grow</span><span class="way-d">SEO, your Google profile and copy that brings in enquiries.</span><span class="way-go" aria-hidden="true">→</span></a>`;
 
 // USD figures are Kabelo's to set in lib/pricing-usd.js, never converted from
 // the rand sheet. Until every one is filled in, the section is one quote-on-call
@@ -759,42 +765,31 @@ const homeFeats = name => Object.fromEntries(packageBlocks)[`feats-${name}`];
 // The four retainers, from the maintenance tiers and priced from lib/pricing-usd.js.
 const careTiers = intlService(SERVICES.find(s => s.slug === 'maintenance')).pricing.tiers;
 const intlPricing = usdMissing.length
-  ? `      <div class="sec-lbl">Pricing</div>
-      <h2 class="sec-h quote-line">Every project is quoted after a short call.</h2>
-      <div><a class="btn-primary" href="#contact">Get your free concept</a></div>`
-  : `      <div class="sec-top">
-        <div>
-          <div class="sec-lbl">Pricing</div>
-          <h2 class="sec-h">Starting prices, in USD</h2>
-        </div>
-        <p class="sec-sub">One-off, per project, and quoted after a short call. <strong>Your homepage concept is free:</strong> the 50% deposit is due only once you approve it, and the balance before launch.</p>
-      </div>
-      <div class="price-grid">
+  ? `      <p class="lead quote-line">Every project is quoted after a short call.</p>
+      <div><a class="btn" href="#contact">Get your free concept</a></div>`
+  : `      <div class="pkgs">
 ${Object.entries(USD_PACKAGES).map(([name, price]) => {
   const tier = SERVICES.find(s => s.slug === 'web-design').pricing.tiers.find(x => x.name === name);
-  return `        <div class="p-card${tier.rec ? ' pop' : ''}">` +
-    (tier.rec ? '<div class="pop-tag">Recommended</div>' : '') +
-    `<div class="p-name">${esc(name)}</div>` +
+  return `        <article class="pkg${tier.rec ? ' is-rec' : ''}">` +
+    `<div class="pkg-top"><h3 class="pkg-name">${esc(name)}</h3>${tier.rec ? '<span class="pkg-tag">Recommended</span>' : ''}</div>` +
     `<div class="p-amount">${usd(price)}${tier.plus ? '<span class="p-plus">+</span>' : ''}</div>` +
-    `<div class="p-period">${esc(tier.period.replace('once-off', 'one-off'))}</div><p class="p-best-for">${esc(tier.desc)}</p>` +
-    `<ul class="p-feats">${homeFeats(name)}</ul>` +
-    // Each card names its own package in its call to action, the way the ZAR package
-    // buttons carry the tier in their WhatsApp message: the enquiry arrives already
-    // saying which tier it is about. data-package also preselects it in the form.
-    `<a class="p-cta" href="#contact" data-package="${attr(name)}">Get a free concept for ${esc(name)} <span class="p-arrow" aria-hidden="true">→</span></a></div>`;
+    `<div class="pkg-period">${esc(tier.period.replace('once-off', 'one-off'))}</div><p class="pkg-for">${esc(tier.desc)}</p>` +
+    `<ul class="pkg-feats">${homeFeats(name)}</ul>` +
+    // Each card names its own package in its call to action, so the enquiry arrives
+    // already saying which tier it is about. data-package also preselects it in the form.
+    `<a class="pkg-cta" href="#contact" data-package="${attr(name)}">Get a free concept for ${esc(name)} <span aria-hidden="true">→</span></a></article>`;
 }).join('\n')}
       </div>
-      <p class="price-upkeep"><strong>After launch:</strong> a monthly retainer from ${usd(USD_RETAINER_FROM)} covers hosting and keeps the site updated, backed up and secure. Each package has a matching plan, and you can cancel any time with 30 days' notice.</p>
-      <div class="maint-grid" id="retainers">
-${careTiers.map(t => `        <div class="m-card${t.rec ? ' rec' : ''}">` +
-    (t.rec ? '<div class="pop-tag">Recommended</div>' : '') +
-    `<div class="m-name">${esc(t.name)}</div>` +
-    `<div class="m-price">${usd(USD_RETAINERS[t.name])}${t.plus ? '+' : ''}<span class="m-per"> /mo</span></div>` +
-    `<div class="m-tier-label">${esc(t.period.replace(/^pairs/, 'Pairs'))}</div><p class="m-desc">${esc(t.desc)}</p>` +
-    `<ul class="p-feats">${t.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` +
-    `<a class="p-cta" href="#contact" data-package="${attr(t.name)}">Ask about ${esc(t.name)} <span class="p-arrow" aria-hidden="true">→</span></a></div>`).join('\n')}
+      <div class="care" id="retainers">
+        <div class="care-head"><h3 class="care-h">After launch</h3><p class="care-sub">A monthly retainer from ${usd(USD_RETAINER_FROM)} covers hosting and keeps the site updated, backed up and secure. Each package has a matching plan, and you can cancel any time with 30 days' notice.</p></div>
+${careTiers.map(t => `        <div class="care-row${t.rec ? ' is-rec' : ''}">` +
+    `<div class="m-name">${esc(t.name)}</div><div class="m-price">${usd(USD_RETAINERS[t.name])}${t.plus ? '+' : ''}<span> /mo</span></div>` +
+    `<div class="care-pair">${esc(t.period.replace(/^pairs/, 'Pairs'))}${t.rec ? '<span class="pkg-tag">Recommended</span>' : ''}</div>` +
+    `<p class="care-desc">${esc(t.desc)}</p>` +
+    `<ul class="care-feats">${t.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` +
+    `<a class="care-cta" href="#contact" data-package="${attr(t.name)}">Ask about ${esc(t.name)} <span aria-hidden="true">→</span></a></div>`).join('\n')}
       </div>
-      <p class="price-upkeep">Every service is priced in full on its own page: <a href="${INTL_R.path('web-design')}">websites</a>, <a href="${INTL_R.path('maintenance')}">maintenance</a>, <a href="${INTL_R.path('seo')}">SEO</a>, <a href="${INTL_R.path('ecommerce')}">e-commerce</a>, <a href="${INTL_R.path('booking-systems')}">booking systems</a>, <a href="${INTL_R.path('copywriting')}">copywriting</a>, <a href="${INTL_R.path('video-editing')}">video</a> and <a href="${INTL_R.path('brand-identity')}">brand identity</a>.</p>`;
+      <p class="fine">Every service is priced in full on its own page: <a href="${INTL_R.path('web-design')}">websites</a>, <a href="${INTL_R.path('maintenance')}">maintenance</a>, <a href="${INTL_R.path('seo')}">SEO</a>, <a href="${INTL_R.path('ecommerce')}">e-commerce</a>, <a href="${INTL_R.path('booking-systems')}">booking systems</a>, <a href="${INTL_R.path('copywriting')}">copywriting</a>, <a href="${INTL_R.path('video-editing')}">video</a> and <a href="${INTL_R.path('brand-identity')}">brand identity</a>.</p>`;
 
 
 /* ── the client wall ── one list, laid out identically on both entry pages, so the
@@ -824,6 +819,8 @@ export function build({ write = true } = {}) {
 
   let intl = readFileSync('index.html', 'utf8');
   intl = inject(intl, 'intl-services', intlServices, 'index.html');
+  intl = inject(intl, 'intl-home-services', intlHomeServices, 'index.html');
+  intl = inject(intl, 'intl-foot-services', intlFootServices, 'index.html');
   intl = inject(intl, 'intl-nav-services', intlNavServices, 'index.html');
   intl = inject(intl, 'intl-mob-services', intlMobServices, 'index.html');
   intl = inject(intl, 'intl-paths', intlPaths, 'index.html');

@@ -268,7 +268,8 @@ void main() {
       if (ring && Math.abs(split.v - split.shown) > 0.004) {
         split.shown = split.v;
         ring.style.setProperty('--hold', split.v.toFixed(3));
-        hero.classList.toggle('is-split', split.v > 0.6);
+        // not .is-split: theme.css blurs any .is-split that has not sharpened in yet
+        hero.classList.toggle('is-apart', split.v > 0.6);
       }
 
       gl.clear(gl.COLOR_BUFFER_BIT);

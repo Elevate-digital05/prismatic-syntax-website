@@ -399,7 +399,7 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
 .hold-ring svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
 .hold-ring circle { fill: none; stroke: var(--line-dark); stroke-width: 1.5; }
 .hold-ring .hold-arc { stroke: var(--blue-light); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--hold, 0)); }
-.hero.is-split .hero-hold { opacity: .35; }
+.hero.is-apart .hero-hold { opacity: .35; }
 /* no glass (no WebGL2), nothing to hold */
 .hero:has(.prism-canvas[hidden]) .hero-hold { display: none; }
 

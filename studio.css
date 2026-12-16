@@ -424,7 +424,8 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
   .hero-media { --pw: min(128vw, 86svh); top: 40%; opacity: .9; }
 }
 @media (max-width: 760px) {
-  .hero-hold { top: calc(var(--nav-h) + 76px); translate: none; gap: 10px; }
+  /* in the flow under the meta row, so it can never sit on top of the studio time */
+  .hero-hold { position: static; translate: none; gap: 10px; margin-top: 22px; }
   .hold-ring { width: 32px; height: 32px; }
 }
 @media (hover: none) {

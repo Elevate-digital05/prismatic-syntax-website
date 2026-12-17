@@ -478,7 +478,9 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
 .stats-in li { display: flex; flex-direction: column; gap: 14px; padding: clamp(28px, 3.4vw, 52px) clamp(16px, 2vw, 32px) clamp(32px, 4vw, 60px) 0; }
 .stats-in li + li { padding-left: clamp(16px, 2vw, 32px); border-left: 1px solid var(--line-dark); }
 .stat-v { font: 500 clamp(48px, 6.4vw, 112px)/.85 var(--f-display); letter-spacing: -.06em; }
-.stat-v small { margin-left: .18em; font-size: .3em; letter-spacing: -.02em; color: var(--blue-light); }
+.stat-v small { margin-left: .4em; font-size: .3em; letter-spacing: -.01em; color: var(--blue-light); }
+/* the dash and the tilde need their own room: the tight number spacing ran them into the digits */
+.stat-sep { display: inline-block; margin: 0 .08em; letter-spacing: 0; }
 .stat-l { max-width: 24ch; font-size: var(--fs-meta); line-height: 1.45; color: var(--grey-dark); }
 @media (max-width: 760px) {
   .stats-in { grid-template-columns: 1fr 1fr; }

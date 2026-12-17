@@ -301,6 +301,7 @@ function renderPage(svc, all, R = ZA) {
 <meta name="description" content="${attr(svc.metaDescription)}">
 ${R.head(svc)}
 <meta name="theme-color" content="#05090d">
+<meta name="color-scheme" content="only light">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="alternate icon" type="image/png" href="/brand/favicon-180.png">
 <link rel="apple-touch-icon" href="/brand/favicon-180.png">

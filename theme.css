@@ -22,6 +22,10 @@
 @font-face{font-family:'Inter Tight Fallback';src:local('Arial'),local('ArialMT');size-adjust:96%;ascent-override:100.9%;descent-override:25.1%;line-gap-override:0%;}
 @font-face{font-family:'Manrope Fallback';src:local('Arial'),local('ArialMT');size-adjust:102.5%;ascent-override:104%;descent-override:29.3%;line-gap-override:0%;}
 
+/* Keep the brand colours as designed: "only light" tells browsers and dark-mode add-ons that
+   repaint sites dark not to repaint this one (it has its own dark sections). Dec 17, 2026. */
+:root { color-scheme: only light; }
+
 :root {
   --ink:        #05090d;                  /* nav, dark sections, footer */
   --ink-2:      #0a0f16;                  /* raised surfaces on ink */

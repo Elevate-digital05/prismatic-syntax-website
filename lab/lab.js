@@ -15,7 +15,8 @@
   const INK = [5 / 255, 9 / 255, 13 / 255], BLUE = [0, 70 / 255, 1], SKY = [111 / 255, 155 / 255, 1];
   const params = new URLSearchParams(location.search);
   const current = params.get('v') || 'prism';
-  const bench = params.get('bench') === '1';
+  const solo = params.get('test') === '1';
+  const bench = params.get('bench') === '1' || solo;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- page chrome ----------
@@ -51,7 +52,8 @@
   main.innerHTML =
     '<section class="hero"><div class="stage"></div>' +
     '<div class="info"><span><strong>' + variant.name + '</strong><br>' + variant.blurb + '</span>' +
-    '<span class="fps">— fps<br>' + (bench ? 'Test running, please don\'t touch' : 'Click &amp; hold to split the light') + '</span></div></section>';
+    '<span class="fps">— fps<br>' + (bench ? 'Test running, please don\'t touch' : 'Click &amp; hold to split the light') + '</span></div></section>' +
+    '<div class="solo"><a class="cta" href="?v=' + variant.id + '&amp;test=1">' + (solo ? 'Testing this one…' : 'Test this one') + '</a><pre id="result"></pre></div>';
   const hero = main.querySelector('.hero');
   const stage = main.querySelector('.stage');
   const fpsEl = main.querySelector('.fps');
@@ -544,12 +546,24 @@ void main() {
       setTimeout(function () { setHold(false); }, 5000);
       setTimeout(function () {
         recording = false;
+        const r = summarise();
+        if (solo) { showSolo(r); return; }
         const results = JSON.parse(sessionStorage.getItem('labResults') || '[]');
-        results.push(summarise());
+        results.push(r);
         sessionStorage.setItem('labResults', JSON.stringify(results));
         next();
       }, LEN);
     }, WARM);
+  }
+
+  // one direction on its own: the result stays on this page, also as data-result for copying
+  function showSolo(r) {
+    const out = document.getElementById('result');
+    const f1 = x => x.toFixed(1);
+    out.textContent = variant.name + ': ' + (r.failed ? 'did not run (' + r.failed + ')' :
+      Math.round(r.fps) + ' fps, held ' + Math.round(r.heldFps) + ' fps, typical frame ' + f1(r.median) + ' ms, slowest 5% ' + f1(r.p95) + ' ms, choppy ' + Math.round(r.choppy * 100) + '%, first frame ' + r.first + ' ms, canvas ' + r.px);
+    out.setAttribute('data-result', JSON.stringify(r));
+    main.querySelector('.solo .cta').textContent = 'Test again';
   }
 
   function summarise() {

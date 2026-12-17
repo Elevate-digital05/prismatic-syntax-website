@@ -1,4 +1,9 @@
-/* The hero's prisms: a pile of glossy 3D prisms you can push around, drawn live in WebGL.
+/* The hero's prisms, drawn live in WebGL. Since the evening of Dec 17, 2026 the hero is the
+   prism field (buildField, further down): a floor of triangular columns that rises and falls
+   like a sea, lifts into a glowing blue hill under the cursor and sends a wave out from a
+   click or tap. Adding ?hero=pile to the address brings back the prism pile described next,
+   so the two can be compared.
+   The prism pile: glossy 3D prisms you can push around.
    Studied from the Awwwards agency winners in December 2026 (Lusion's tumbling studio
    objects most of all): what grips on those sites is real-feeling objects that answer
    your hand, not a picture that plays by itself.
@@ -24,8 +29,8 @@
   const narrow = matchMedia('(max-width: 760px)');
 
   // ---------- the shape: a triangular prism with rounded corners and bevelled ends ----------
-  const mesh = function () {
-    const R = 1, RC = 0.3, H = 0.5, RB = 0.2, CS = 8, BS = 6;
+  const mesh = function (CS = 8, BS = 6) {
+    const R = 1, RC = 0.3, H = 0.5, RB = 0.2;
     const out = [];
     for (let k = 0; k < 3; k++) {
       const a = Math.PI / 2 + k * 2 * Math.PI / 3;
@@ -151,7 +156,7 @@ void main() {
     return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   };
 
-  const build = function (canvas, seed) {
+  const buildPile = function (canvas, seed) {
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
     if (!gl) { canvas.hidden = true; return null; }
     const shader = function (type, src) {
@@ -410,6 +415,329 @@ void main() {
       canvas.classList.add('is-drawn');
     };
   };
+
+
+  // ---------- the prism field (Dec 17, 2026, evening) ----------
+  // A floor of triangular columns, tiled edge to edge the way triangles tile, that rises and
+  // falls like a slow sea. A hill of prisms follows the cursor (or wanders by itself when no
+  // one is pointing), a click or a tap sends a ring of prisms up and out from that spot, and
+  // the columns that rise highest light up in the brand blue on their tops. Every column is
+  // one instanced draw, and all the movement is worked out on the GPU from a few numbers,
+  // so it stays cheap even with a couple of thousand prisms.
+  const FIELD_VERTEX = `
+attribute vec3 aPos;
+attribute vec3 aNrm;
+attribute vec4 aInst;
+attribute float aMat;
+uniform mat4 uVP;
+uniform float uT;
+uniform vec3 uPtr;
+uniform vec4 uRip[4];
+uniform float uSc;
+uniform float uLift;
+varying vec3 vN;
+varying vec3 vW;
+varying vec3 vBase;
+varying float vRough;
+varying float vIri;
+varying float vGlow;
+void main() {
+  vec2 c = aInst.xy;
+  float h = 0.32 * sin(c.x * 0.33 + uT * 0.5) * sin(c.y * 0.27 - uT * 0.37);
+  h += 0.16 * sin(c.x * 0.8 - c.y * 0.6 + uT * 0.8 + aInst.w * 6.2832);
+  h += 0.06 * sin(uT * 1.3 + aInst.w * 40.0);
+  float d = distance(c, uPtr.xy);
+  h += uPtr.z * 2.8 * exp(-d * d / 7.0);
+  for (int i = 0; i < 4; i++) {
+    vec4 R = uRip[i];
+    if (R.w > 0.0) {
+      float k = distance(c, R.xy) - R.z * 6.5;
+      h += R.w * 2.2 * exp(-k * k * 0.45) * exp(-R.z * 0.6);
+    }
+  }
+  vGlow = smoothstep(0.75, 2.1, h);
+  h -= uLift * 4.0;
+  float fs = aInst.z > 0.5 ? -1.0 : 1.0;
+  float y = aPos.z > 0.0 ? h - (0.5 - aPos.z) * uSc : -7.0 + (aPos.z + 0.5) * uSc;
+  vec3 p = vec3(c.x + aPos.x * fs * uSc, y, c.y - aPos.y * fs * uSc);
+  vW = p;
+  vN = vec3(aNrm.x * fs, aNrm.z, -aNrm.y * fs);
+  vIri = 0.0;
+  if (aMat < 0.5) { vBase = vec3(0.012, 0.014, 0.022); vRough = 0.1; }
+  else if (aMat < 1.5) { vBase = vec3(0.0, 0.0595, 1.0); vRough = 0.18; }
+  else if (aMat < 2.5) { vBase = vec3(0.86, 0.88, 0.93); vRough = 0.3; }
+  else { vBase = vec3(1.0); vRough = 0.1; vIri = 1.0; }
+  gl_Position = uVP * vec4(p, 1.0);
+}`;
+
+  const FIELD_FRAGMENT = `
+precision highp float;
+varying vec3 vN;
+varying vec3 vW;
+varying vec3 vBase;
+varying float vRough;
+varying float vIri;
+varying float vGlow;
+uniform vec3 uCam;
+uniform vec2 uFogR;
+uniform vec2 uRes;
+uniform float uNarrow;
+
+vec3 env(vec3 d, float r) {
+  float s = 0.04 + r * 0.45;
+  vec3 c = mix(vec3(0.004, 0.006, 0.014), vec3(0.05, 0.07, 0.16), smoothstep(-0.6, 0.9, d.y));
+  c += vec3(0.12, 0.14, 0.2) * smoothstep(0.25, 0.0, abs(d.y - 0.05)) * 0.6;
+  float top = smoothstep(0.62 - s, 0.7 + s, d.y) * smoothstep(0.62 + s, 0.38 - s, abs(d.x + 0.12));
+  c += vec3(1.7) * top;
+  float left = smoothstep(0.84 - s, 0.92, -d.x) * smoothstep(0.7 + s, 0.28 - s, abs(d.y - 0.12));
+  c += vec3(0.35, 0.55, 1.5) * left;
+  float right = smoothstep(0.86 - s, 0.94, d.x) * smoothstep(0.55 + s, 0.18 - s, abs(d.y - 0.25));
+  c += vec3(1.25, 1.15, 1.0) * right;
+  c += vec3(0.0, 0.025, 0.22) * smoothstep(-0.1, -0.85, d.y);
+  return c;
+}
+
+void main() {
+  vec3 n = normalize(vN);
+  vec3 v = normalize(uCam - vW);
+  float nv = dot(n, v);
+  if (nv < 0.0) { n = -n; nv = -nv; }
+  vec3 r = reflect(-v, n);
+  float fr = 0.04 + 0.96 * pow(1.0 - nv, 5.0);
+  vec3 L = normalize(vec3(-0.45, 0.8, 0.55));
+  vec3 base = vBase;
+  if (vIri > 0.5) {
+    vec3 ph = vec3(0.0, 0.33, 0.67) + (1.0 - nv) * 0.9 + dot(n, vec3(0.3, 0.5, 0.2)) * 0.25 + vW.x * 0.05 + 0.55;
+    base = 0.5 + 0.5 * cos(6.2832 * ph);
+    base = mix(vec3(0.55, 0.6, 0.75), base * base, 0.55);
+  }
+  vec3 hemi = mix(vec3(0.03, 0.05, 0.12), vec3(0.32, 0.34, 0.4), 0.5 + 0.5 * n.y);
+  float key = max(dot(n, L), 0.0);
+  float fill = max(dot(n, normalize(vec3(0.8, 0.1, 0.6))), 0.0);
+  // columns low in the field sit in each other's shadow
+  float ao = mix(0.35, 1.0, smoothstep(-1.2, 0.4, vW.y));
+  vec3 col = base * (key * vec3(1.0, 0.97, 0.92) + fill * vec3(0.25, 0.3, 0.45) + hemi) * ao;
+  col += env(r, vRough) * (vIri > 0.5 ? mix(vec3(fr), base, 0.35) * 1.2 + 0.08 : vec3(fr)) * mix(1.0, ao, 0.6);
+  float hl = pow(max(dot(n, normalize(L + v)), 0.0), mix(160.0, 24.0, vRough));
+  col += vec3(1.0, 0.98, 0.95) * hl * (1.0 - vRough) * 1.3 * ao;
+  // the tops of the columns that rise highest light up in the brand blue
+  float cap = smoothstep(0.7, 0.95, n.y);
+  col += mix(vec3(0.08, 0.38, 2.8), base * 1.8, vIri) * vGlow * cap;
+  col += vec3(0.0, 0.1, 0.8) * vGlow * (1.0 - cap) * (0.3 + 0.5 * smoothstep(-1.0, 1.5, vW.y));
+  col = 1.0 - exp(-col * 1.15);
+  // fade into the hero towards the horizon, and away from the words
+  float a = 1.0 - smoothstep(uFogR.x, uFogR.y, distance(vW, uCam));
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float words = uNarrow > 0.5
+    ? smoothstep(0.26, 0.5, uv.y)
+    : 1.0 - 0.6 * (1.0 - smoothstep(0.3, 0.62, uv.x)) * (1.0 - smoothstep(0.3, 0.6, uv.y));
+  a *= words;
+  gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)) * a, a);
+}`;
+
+  const buildField = function (canvas, seed) {
+    const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+    if (!gl) { canvas.hidden = true; return null; }
+    const inst = gl.getExtension('ANGLE_instanced_arrays');
+    if (!inst) return buildPile(canvas, seed);
+    const shader = function (type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    };
+    const vs = shader(gl.VERTEX_SHADER, FIELD_VERTEX), fs = shader(gl.FRAGMENT_SHADER, FIELD_FRAGMENT);
+    const program = gl.createProgram();
+    if (vs && fs) { gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program); }
+    if (!vs || !fs || !gl.getProgramParameter(program, gl.LINK_STATUS)) { canvas.hidden = true; return null; }
+    gl.useProgram(program);
+    canvas.addEventListener('webglcontextlost', function () { canvas.hidden = true; });
+
+    const small = narrow.matches;
+    const shape = mesh(4, 3);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, shape.verts, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, shape.idx, gl.STATIC_DRAW);
+    const A = name => gl.getAttribLocation(program, name);
+    const aPos = A('aPos'), aNrm = A('aNrm'), aInst = A('aInst'), aMat = A('aMat');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(aNrm);
+    gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 24, 12);
+    const u = name => gl.getUniformLocation(program, name);
+    const loc = { vp: u('uVP'), t: u('uT'), ptr: u('uPtr'), rip: u('uRip'), sc: u('uSc'), lift: u('uLift'), cam: u('uCam'), fog: u('uFogR'), res: u('uRes'), narrow: u('uNarrow') };
+
+    // the floor: triangles side S, alternately pointing back and forward, edge to edge
+    const S = small ? 1.05 : 0.95, RH = S * Math.sqrt(3) / 2;
+    gl.uniform1f(loc.sc, S / Math.sqrt(3) * 0.97);
+    gl.uniform1f(loc.narrow, small ? 1 : 0);
+    const eye = small ? [0, 13, 10] : [0, 10.5, 11];
+    const look = small ? [0, 0, -3.2] : [0.6, 0, -2.6];
+    gl.uniform3fv(loc.cam, eye);
+    gl.uniform2f(loc.fog, small ? 16.5 : 14.5, small ? 24 : 19.5);
+
+    // view and projection
+    const FOV = (small ? 40 : 32) * Math.PI / 180, TAN = Math.tan(FOV / 2);
+    const fwd = [look[0] - eye[0], look[1] - eye[1], look[2] - eye[2]];
+    let l = Math.hypot(...fwd); fwd.forEach((x, i) => (fwd[i] = x / l));
+    const right = [-fwd[2], 0, fwd[0]]; l = Math.hypot(...right); right.forEach((x, i) => (right[i] = x / l));
+    const up = [right[1] * fwd[2] - right[2] * fwd[1], right[2] * fwd[0] - right[0] * fwd[2], right[0] * fwd[1] - right[1] * fwd[0]];
+    const vp = new Float32Array(16);
+    let aspect = 0;
+    const makeVP = function () {
+      const f = 1 / TAN, near = 1, far = 60, P = [f / aspect, f, (far + near) / (near - far), 2 * far * near / (near - far)];
+      const V = [right, up, fwd.map(x => -x)];
+      const t = V.map(r => -(r[0] * eye[0] + r[1] * eye[1] + r[2] * eye[2]));
+      // column-major P * V
+      for (let c = 0; c < 3; c++) {
+        vp[c * 4 + 0] = P[0] * V[0][c]; vp[c * 4 + 1] = P[1] * V[1][c];
+        vp[c * 4 + 2] = P[2] * V[2][c]; vp[c * 4 + 3] = -V[2][c];
+      }
+      vp[12] = P[0] * t[0]; vp[13] = P[1] * t[1]; vp[14] = P[2] * t[2] + P[3]; vp[15] = -t[2];
+    };
+    const onScreen = function (x, y, z, m) {
+      const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12], cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13];
+      const cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+      return cw > 0.5 && Math.abs(cx / cw) < 1 + m && cy / cw < 1 + m && cy / cw > -1 - m * 2;
+    };
+
+    const instBuf = gl.createBuffer();
+    let count = 0;
+    const layout = function () {
+      const rand = rng(7654321 + seed), data = [];
+      for (let j = -40; j < 14; j++) {
+        for (let i = -60; i <= 60; i++) {
+          const down = (i + j) & 1, x = i * S / 2, z = j * RH + (down ? RH / 3 : 2 * RH / 3);
+          const pick = rand(), sd = rand();
+          if (!onScreen(x, 0, z, 0.25) && !onScreen(x, 2.5, z, 0.25) && !onScreen(x, -1.5, z, 0.25)) continue;
+          data.push(x, z, down, sd, pick < 0.93 ? 0 : pick < 0.98 ? 1 : 3);
+        }
+      }
+      count = data.length / 5;
+      gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(aInst);
+      gl.vertexAttribPointer(aInst, 4, gl.FLOAT, false, 20, 0);
+      inst.vertexAttribDivisorANGLE(aInst, 1);
+      gl.enableVertexAttribArray(aMat);
+      gl.vertexAttribPointer(aMat, 1, gl.FLOAT, false, 20, 16);
+      inst.vertexAttribDivisorANGLE(aMat, 1);
+    };
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.clearColor(0, 0, 0, 0);
+
+    // ---------- the pointer ----------
+    const hero = canvas.closest('.hero') || canvas;
+    const ptr = { on: false, x: 0, y: 0, down: 0, dx: 0, dy: 0, tap: null, moved: 0 };
+    const toNdc = function (e) {
+      const r = canvas.getBoundingClientRect();
+      return [((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1)];
+    };
+    const isControl = e => e.target && e.target.closest && e.target.closest('a, button, input, textarea, select, label, summary');
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' && !ptr.down) return;
+      if (reduced && e.pointerType === 'mouse') return;
+      const n = toNdc(e);
+      if (ptr.on) ptr.moved += Math.hypot(n[0] - ptr.x, n[1] - ptr.y);
+      ptr.x = n[0]; ptr.y = n[1]; ptr.on = true;
+    });
+    hero.addEventListener('pointerleave', function () { ptr.on = false; });
+    hero.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || isControl(e)) return;
+      const n = toNdc(e);
+      ptr.down = performance.now(); ptr.dx = e.clientX; ptr.dy = e.clientY;
+      ptr.x = n[0]; ptr.y = n[1]; ptr.on = !reduced;
+    });
+    const release = function (e) {
+      if (!ptr.down) return;
+      // a quick press that barely moved is a tap: send a wave out from that spot
+      if (e.type === 'pointerup' && performance.now() - ptr.down < 320 && Math.hypot(e.clientX - ptr.dx, e.clientY - ptr.dy) < 12) {
+        ptr.tap = toNdc(e);
+        hero.classList.add('is-apart');
+      }
+      ptr.down = 0;
+      if (e.pointerType !== 'mouse') ptr.on = false;
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    // where a point on the screen lands on the floor
+    const floor = function (ndc) {
+      const d = [0, 0, 0];
+      for (let a = 0; a < 3; a++) d[a] = fwd[a] + right[a] * ndc[0] * TAN * aspect + up[a] * ndc[1] * TAN;
+      if (d[1] > -0.02) d[1] = -0.02;
+      const t = (0.4 - eye[1]) / d[1];
+      return [eye[0] + d[0] * t, eye[2] + d[2] * t];
+    };
+
+    const rip = new Float32Array(16);
+    let next = 0;
+    const hill = { x: 0, z: 0, s: 0 };
+    const start = performance.now();
+    let quality = 1, slow = 0, last = 0, simT = 0, apart = 0;
+    return function (now, visible) {
+      if (last && now - start > 2000) slow = now - last > 24 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 20 && quality > 0.45) { quality = Math.max(0.45, quality * 0.75); slow = 0; }
+      const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
+      last = visible ? now : 0;
+      const cw = canvas.clientWidth, ch = canvas.clientHeight;
+      const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1.6e6 / (cw * ch || 1))) * quality;
+      const w = Math.round(cw * scale), h = Math.round(ch * scale);
+      if (!w || !h) return;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+      if (Math.abs(w / h - aspect) > 0.01) { aspect = w / h; makeVP(); layout(); }
+
+      simT += dt * (reduced ? 0.3 : 1);
+      // the hill follows the pointer, or wanders slowly when no one is pointing
+      let tx, tz, ts;
+      if (ptr.on) {
+        const p = floor([ptr.x, ptr.y]);
+        tx = p[0]; tz = p[1]; ts = 1 + Math.min(ptr.moved * 3, 0.5);
+      } else {
+        tx = (small ? 2.2 : 4.5) * Math.sin(simT * 0.23) + (small ? 0 : 2);
+        tz = -3 + 2.6 * Math.sin(simT * 0.31 + 1.3);
+        ts = reduced ? 0 : 0.75;
+      }
+      ptr.moved *= Math.exp(-dt * 4);
+      const kf = 1 - Math.exp(-dt * (ptr.on ? 7 : 1.5));
+      hill.x += (tx - hill.x) * kf; hill.z += (tz - hill.z) * kf; hill.s += (ts - hill.s) * (1 - Math.exp(-dt * 3));
+      if (ptr.tap) {
+        const p = floor(ptr.tap);
+        rip.set([p[0], p[1], 0, reduced ? 0.5 : 1], next * 4);
+        next = (next + 1) % 4;
+        ptr.tap = null;
+      }
+      for (let i = 0; i < 4; i++) {
+        if (rip[i * 4 + 3] <= 0) continue;
+        rip[i * 4 + 2] += dt * (reduced ? 0.4 : 1);
+        if (rip[i * 4 + 2] > 6) rip[i * 4 + 3] = 0;
+      }
+      if (hero.classList.contains('is-apart') && (apart += dt) > 1.6) { hero.classList.remove('is-apart'); apart = 0; }
+      const hr = hero.getBoundingClientRect();
+      const lift = Math.min(1, Math.max(0, -hr.top / (hr.height || 1)));
+
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(loc.vp, false, vp);
+      gl.uniform1f(loc.t, simT);
+      gl.uniform3f(loc.ptr, hill.x, hill.z, hill.s);
+      gl.uniform4fv(loc.rip, rip);
+      gl.uniform1f(loc.lift, lift);
+      gl.uniform2f(loc.res, w, h);
+      inst.drawElementsInstancedANGLE(gl.TRIANGLES, shape.idx.length, gl.UNSIGNED_SHORT, 0, count);
+      canvas.classList.add('is-drawn');
+    };
+  };
+
+  // The field is the hero; ?hero=pile on the address brings back the prism pile to compare.
+  const pile = typeof location !== 'undefined' && /[?&]hero=pile\b/.test(location.search);
+  const build = pile ? buildPile : buildField;
+  if (pile) {
+    const fine = document.querySelector('.hero-hold .h-fine'), touch = document.querySelector('.hero-hold .h-touch');
+    if (fine) fine.innerHTML = 'Move to push them<br>Click to scatter';
+    if (touch) touch.innerHTML = 'Tap the prisms<br>to scatter them';
+  }
 
   canvases.forEach(function (canvas, i) {
     let render = null, built = false, visible = false, frame = 0;

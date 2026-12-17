@@ -503,15 +503,6 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
 .disc-s a:hover span { translate: 5px 0; }
 @media (max-width: 760px) { .disc { grid-template-columns: 1fr; } }
 
-/* client work on a curved ring you can spin (studio.js); a plain grid without JS or for reduced motion */
-.logos-stage { position: relative; height: clamp(230px, 25vw, 360px); perspective: 2000px; perspective-origin: 50% 45%; overflow: hidden; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
-.logos-stage.is-drag { cursor: grabbing; }
-.logos.is-ring { position: absolute; inset: 0; display: block; background: none; border: 0; transform-style: preserve-3d; }
-.logos.is-ring li { position: absolute; left: 50%; top: 50%; width: var(--cw); height: calc(var(--cw) * .62); margin: calc(var(--cw) * -.31) 0 0 calc(var(--cw) / -2); padding: 9%; aspect-ratio: auto; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 24px 60px -30px rgba(5, 9, 13, .35); backface-visibility: hidden; transform: rotateY(calc(var(--i) * var(--step) + var(--rot, 0deg))) translateZ(var(--r)); }
-.logos.is-ring img { pointer-events: none; -webkit-user-drag: none; }
-.logos-more { margin-top: clamp(18px, 2vw, 28px); text-align: center; }
-.logos-more a { display: inline-flex; align-items: center; gap: 10px; font: 500 clamp(18px, 1.8vw, 26px)/1.1 var(--f-display); letter-spacing: -.03em; color: var(--blue); }
-
 /* the section rail: where you are on the home page, on wide screens */
 .rail { position: fixed; z-index: 250; right: clamp(14px, 1.6vw, 28px); top: 50%; translate: 0 -50%; display: none; flex-direction: column; gap: 4px; opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility 0s .4s; }
 .rail.is-shown { opacity: 1; visibility: visible; transition-delay: 0s; }

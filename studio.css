@@ -404,7 +404,7 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
 .hero:has(.prism-canvas[hidden]) .hero-hold { display: none; }
 
 /* a ring that trails the pointer on mouse screens; the real cursor stays */
-.cursor { position: fixed; left: 0; top: 0; z-index: 500; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid var(--blue); border-radius: 50%; pointer-events: none; transition: scale .35s var(--ease), background-color .35s var(--ease), opacity .3s; }
+.cursor { position: fixed; left: 0; top: 0; z-index: 500; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid var(--blue); border-radius: 50%; pointer-events: none; transition: scale .35s var(--ease), background-color .35s var(--ease), opacity .3s; will-change: transform; }
 .cursor.is-link { scale: 1.9; background: color-mix(in srgb, var(--blue) 12%, transparent); }
 .cursor.is-hold { scale: 2.6; border-color: var(--blue-light); }
 .cursor.is-out { opacity: 0; }
@@ -445,16 +445,15 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
   .hero-media::before { top: 40%; width: min(110vw, 76svh); }
 }
 
-/* ── the prism pile and the agency look (December 17, 2026) ──
-   After studying the Awwwards agency winners: a giant wordmark behind physical 3D you can
-   push (prism.js), a numbers strip, the services as four disciplines, a curved carousel of
+/* ── the agency look (December 17, 2026) ──
+   After studying the Awwwards agency winners: a giant wordmark behind the prism beam
+   (prism.js), a numbers strip, the services as four disciplines, a curved carousel of
    client work, a section rail and a floating dock. Still no backdrop-filter anywhere. */
 :root { --fs-h2: clamp(38px, 6vw, 104px); --fs-hero: clamp(40px, 6.2vw, 108px); }
 .hero h1 { max-width: 13ch; }
 .hero-word { position: absolute; z-index: 0; left: 0; right: 0; top: 50%; translate: 0 -52%; padding: 0 var(--pad); max-width: var(--wrap); margin: 0 auto; font: 600 clamp(64px, 17.5vw, 290px)/.8 var(--f-display); letter-spacing: -.065em; color: color-mix(in srgb, var(--blue) 24%, var(--ink)); pointer-events: none; user-select: none; }
 .hero-word span { display: block; }
 .hero-word span + span { padding-left: 12%; }
-.hero-media::before { left: 66%; top: 43%; width: min(64vw, 80svh, 860px); background: radial-gradient(closest-side, color-mix(in srgb, var(--blue) 26%, transparent), transparent 70%); }
 .hero.is-holding { cursor: grabbing; }
 .hero-hold { top: calc(var(--nav-h) + clamp(84px, 11vh, 130px)); translate: none; text-align: right; letter-spacing: .12em; }
 .hero-hold br { display: block; }
@@ -464,12 +463,10 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
   .js-ready .hero-word span + span { animation-delay: .12s; }
 }
 @media (max-width: 1080px) {
-  .hero-media::before { left: 50%; top: 37%; width: min(110vw, 60svh); }
   .hero-word { top: 36%; font-size: clamp(64px, 21vw, 220px); }
 }
 @media (max-width: 760px) {
   .hero-hold { text-align: left; }
-  .hero-hold br { display: none; }
   .hero-hold .h-fine, .hero-hold .h-touch { white-space: normal; }
   .hero-word { top: 33%; font-size: 23vw; }
   .hero-word span + span { padding-left: 8%; }

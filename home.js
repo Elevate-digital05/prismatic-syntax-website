@@ -42,7 +42,7 @@
       if (!wide.matches) { target.style.translate = ''; return; }
       const r = area.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      target.style.translate = (x * -22).toFixed(1) + 'px calc(-50% + ' + (y * -16).toFixed(1) + 'px)';
+      target.style.translate = (x * -22).toFixed(1) + 'px ' + (y * -16).toFixed(1) + 'px';
     });
     area.addEventListener('pointerleave', function () { target.style.translate = ''; });
   };

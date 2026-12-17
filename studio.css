@@ -433,3 +433,14 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
   .hero-hold .h-touch { display: inline; }
 }
 @media print { .hero-hold, .cursor { display: none; } }
+
+/* The prism beam (December 17, 2026) crosses the whole hero, so its canvas does too: the
+   square box above cut the light off at its edges. It bleeds 32px past the hero so the
+   pointer drift in home.js never shows an edge; prism.js still sizes and places the glass
+   as the box did. The glow behind the glass keeps the box's size. */
+.hero-media { inset: -32px; width: auto; max-width: none; aspect-ratio: auto; translate: none; opacity: 1; }
+.hero-media::before { inset: auto; left: 50%; top: 48%; width: min(80vw, 86svh, 900px); aspect-ratio: 1; translate: -50% -50%; }
+@media (max-width: 1080px) {
+  .hero-media { opacity: .9; }
+  .hero-media::before { top: 40%; width: min(110vw, 76svh); }
+}

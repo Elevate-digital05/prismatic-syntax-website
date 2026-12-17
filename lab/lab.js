@@ -1,4 +1,4 @@
-/* 3D lab: five directions for the hero piece, side by side, plus a test that runs each
+/* 3D lab: directions for the hero piece, side by side, plus a test that runs each
    one on this device and compares how smoothly it draws. Branch preview only: the page
    is noindex, not in the sitemap and not linked from the site.
    ?v=<id> shows one direction; "Run test" goes through all of them and ends on ?v=results. */
@@ -11,10 +11,16 @@
     { id: 'particles', name: 'Particle prism', blurb: 'A prism made of 14,000 points of light. Hold and it breaks into a spinning spectral ring.' },
     { id: 'silk', name: 'Spectral silk', blurb: 'Flowing bands of light, like oil on water. Hold and the colour floods in.' },
     { id: 'crystal', name: 'Faceted crystal', blurb: 'A cut gem that bends the light. Hold and it shatters into shards that drift apart.' },
+    // round two: playful, built for the reward of touching them (lab/play.js)
+    { id: 'pop', round: 2, name: 'Glass bubbles', blurb: 'Glossy bubbles float in the hero. Tap one and it pops in a burst of colour.', hint: 'Tap to pop · hold to pull them in' },
+    { id: 'trail', round: 2, name: 'Light painting', blurb: 'Your finger or cursor leaves a ribbon of rainbow light.', hint: 'Draw · hold to throw sparks' },
+    { id: 'jelly', round: 2, name: 'Squishy blob', blurb: 'A soft glass blob that dents where you poke it and wobbles back.', hint: 'Poke it · hold to inflate, let go to splash' },
+    { id: 'charge', round: 2, name: 'Charge & release', blurb: 'Hold to charge a core of light, let go and it fires a shockwave.', hint: 'Hold to charge · let go to fire' },
+    { id: 'tiles', round: 2, name: 'Flip grid', blurb: 'A grid of glass tiles that flip to colour as you sweep across.', hint: 'Sweep across · tap for ripples' },
   ];
   const INK = [5 / 255, 9 / 255, 13 / 255], BLUE = [0, 70 / 255, 1], SKY = [111 / 255, 155 / 255, 1];
   const params = new URLSearchParams(location.search);
-  const current = params.get('v') || 'prism';
+  const current = params.get('v') || 'pop';
   const solo = params.get('test') === '1';
   const bench = params.get('bench') === '1' || solo;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,7 +39,10 @@
   run.className = 'run';
   run.textContent = bench ? 'Testing…' : 'Run test';
   run.addEventListener('click', function () {
-    sessionStorage.setItem('labQueue', JSON.stringify(VARIANTS.map(v => v.id)));
+    // test the round on screen, with the live hero alongside as the baseline
+    const here = VARIANTS.find(v => v.id === current);
+    const round = here && here.round ? here.round : 1;
+    sessionStorage.setItem('labQueue', JSON.stringify(VARIANTS.filter(v => v.id === 'liquid' || (v.round || 1) === round).map(v => v.id)));
     sessionStorage.setItem('labResults', '[]');
     next();
   });
@@ -52,10 +61,31 @@
   main.innerHTML =
     '<section class="hero"><div class="stage"></div>' +
     '<div class="info"><span><strong>' + variant.name + '</strong><br>' + variant.blurb + '</span>' +
-    '<span class="fps">— fps<br>' + (bench ? 'Test running, please don\'t touch' : 'Click &amp; hold to split the light') + '</span></div></section>' +
+    '<span class="fps">— fps<br>' + (bench ? 'Test running, please don\'t touch' : (variant.hint || 'Click &amp; hold to split the light')) + '</span></div></section>' +
     '<div class="solo"><a class="cta" href="?v=' + variant.id + '&amp;test=1">' + (solo ? 'Testing this one…' : 'Test this one') + '</a><pre id="result"></pre></div>';
   const hero = main.querySelector('.hero');
   const stage = main.querySelector('.stage');
+  const playful = !!(variant.round === 2 && window.LAB_PLAY);
+  // drawing and poking need the finger, not the page scroll
+  if (variant.round === 2) hero.style.touchAction = 'none';
+
+  // raw pointer for the playful ones, in 0..1 of the stage, plus taps since last frame
+  const P = { x: 0.5, y: 0.5, down: false, inside: false, taps: [] };
+  const toStage = function (e) { const r = stage.getBoundingClientRect(); P.x = (e.clientX - r.left) / r.width; P.y = (e.clientY - r.top) / r.height; };
+  hero.addEventListener('pointermove', function (e) { toStage(e); P.inside = true; });
+  hero.addEventListener('pointerdown', function (e) { if (e.button > 0) return; toStage(e); P.inside = true; P.down = true; P.taps.push([P.x, P.y]); });
+  window.addEventListener('pointerup', function () { P.down = false; });
+  window.addEventListener('pointercancel', function () { P.down = false; P.inside = false; });
+  hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') P.inside = false; });
+  // during a test, a pretend finger circles the stage and taps every so often
+  let nextTap = 0;
+  const drive = function (t) {
+    P.inside = true;
+    P.x = 0.5 + 0.28 * Math.cos(t * 1.6);
+    P.y = 0.5 + 0.28 * Math.sin(t * 2.1);
+    P.down = input.target === 1;
+    if (t > nextTap) { P.taps.push([P.x, P.y]); nextTap = t + 0.35; }
+  };
   const fpsEl = main.querySelector('.fps');
 
   // ---------- shared input: pointer tilt and hold ----------
@@ -498,16 +528,25 @@ void main() {
     stage.appendChild(canvas);
     let draw = null;
     try {
-      draw = { prism: makePrism, silk: makeSilk, particles: makeParticles, crystal: makeCrystal }[current](canvas);
+      if (variant.round === 2) {
+        if (!playful) throw new Error('play.js did not load');
+        draw = window.LAB_PLAY[current](canvas, P, input);
+      } else draw = { prism: makePrism, silk: makeSilk, particles: makeParticles, crystal: makeCrystal }[current](canvas);
     } catch (err) {
       failed = String(err.message || err).slice(0, 160);
       fpsEl.innerHTML = 'Did not start on this device<br>' + failed.replace(/</g, '&lt;');
     }
     if (draw) {
       const t0 = performance.now();
+      let prev = t0;
       const loop = function (now) {
         const hold = ease();
-        draw((now - t0) / 1000 * (reduced ? 0.5 : 1), hold);
+        const t = (now - t0) / 1000 * (reduced ? 0.5 : 1);
+        const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000));
+        prev = now;
+        if (bench && playful) drive(t);
+        draw(t, hold, dt);
+        P.taps.length = 0;
         if (!firstFrame) firstFrame = performance.now();
         requestAnimationFrame(loop);
       };

@@ -133,6 +133,8 @@ const ZA = {
   tierCta: (svc, t) => `<a class="btn ${t.rec ? 'btn-primary' : 'btn-ghost'}" href="${attr(waLink(`Hi Kabelo, I'm interested in ${svc.name} (${t.name}).`))}" target="_blank" rel="noopener noreferrer">Enquire</a>`,
   closeCtas: svc => `<a class="btn btn-primary" href="${attr(waLink(`Hi Kabelo, I'd like to talk about ${svc.name.toLowerCase()} for my business.`))}" target="_blank" rel="noopener noreferrer">${waIcon()} Chat on WhatsApp</a>
         <a class="btn btn-ghost" href="mailto:${EMAIL}">Email instead</a>`,
+  navCta: svc => `<a class="btn btn-nav" href="${attr(waLink(`Hi Kabelo, I'd like to talk about ${svc.name.toLowerCase()} for my business.`))}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>`,
+  floatCta: svc => `<a class="btn cta-float" href="${attr(waLink(`Hi Kabelo, I'd like to talk about ${svc.name.toLowerCase()} for my business.`))}" target="_blank" rel="noopener noreferrer" aria-hidden="true" tabindex="-1">${waIcon()} Chat on WhatsApp</a>`,
   footDesc: 'Modern web design for South African businesses that want to stand out and grow online. Packages from R8,500.',
   footContact: `<a href="mailto:${EMAIL}">${EMAIL}</a><br>
         <a href="tel:+27650858437">${PHONE}</a><br>
@@ -174,6 +176,8 @@ const INTL_R = {
   closeCtas: svc => `<a class="btn btn-primary" href="/#contact">Request a call</a>
         <a class="btn btn-ghost" href="mailto:${EMAIL}">Email instead</a>
         <a class="btn btn-ghost" href="${attr(waLink(`Hi Kabelo, I'd like to talk about ${svc.name.toLowerCase()} for my business.`))}" target="_blank" rel="noopener noreferrer">${waIcon()} WhatsApp</a>`,
+  navCta: () => `<a class="btn btn-nav" href="/#contact">Request a call</a>`,
+  floatCta: () => `<a class="btn cta-float" href="/#contact" aria-hidden="true" tabindex="-1">Request a call</a>`,
   footDesc: 'Custom websites for service businesses. Built by hand, yours to keep.',
   footContact: `<a href="mailto:${EMAIL}">${EMAIL}</a><br>
         <a href="https://wa.me/${WA}" target="_blank" rel="noopener noreferrer">${PHONE}</a><br>
@@ -220,6 +224,11 @@ function intlService(svc) {
   };
 }
 
+/* The wordmark the entry pages draw in their nav, inline so it takes the nav's colour
+   as the nav flips between dark and light. Read from index.html so there is one copy. */
+const LOGO_SVG = (readFileSync('index.html', 'utf8').match(/<a href="\/" class="logo"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/) || [])[1];
+if (!LOGO_SVG) throw new Error('index.html: the nav logo SVG is missing');
+
 /* ── page template ── */
 function renderPage(svc, all, R = ZA) {
   const url = `${SITE}${R.path(svc.slug)}`;
@@ -229,35 +238,39 @@ function renderPage(svc, all, R = ZA) {
   const h1Text = `${before}${hl}${after}`;
   const others = all.filter(s => s.slug !== svc.slug);
 
-  const included = svc.included.map(i => `
-        <div class="incl">
-          <div class="incl-ico">${i.icon === 'whatsapp' ? waIcon(19) : icon(i.icon, 19)}</div>
+  const pad = i => String(i + 1).padStart(2, '0');
+  const nn = pad(all.findIndex(s => s.slug === svc.slug));
+  const discipline = (DISCIPLINES.find(d => d[2].includes(svc.slug)) || ['Studio'])[0];
+  const longest = Math.max(...svc.nav.split(' ').map(w => w.length));
+  const cheapest = svc.pricing.tiers.filter(t => !(t.price && t.price.tbc)).sort((a, b) => a.price - b.price)[0];
+  const fromPrice = cheapest ? `${R.money(cheapest.price)}${cheapest.per ? `<small> /${cheapest.per}</small>` : ''}` : '';
+
+  const included = svc.included.map((i, n) => `
+        <li class="s-inc">
+          <span class="s-inc-n">${pad(n)}</span>
+          <span class="s-inc-ico">${i.icon === 'whatsapp' ? waIcon(22) : icon(i.icon, 22)}</span>
           <h3>${esc(i.name)}</h3>
           <p>${esc(i.desc)}</p>
-        </div>`).join('');
+        </li>`).join('');
 
   const who = svc.who.map(([lead, rest]) =>
-    `        <li><span><strong>${esc(lead)}</strong> ${esc(rest)}</span></li>`).join('\n');
+    `        <li><strong>${esc(lead)}</strong> <span>${esc(rest)}</span></li>`).join('\n');
 
   const tiers = svc.pricing.tiers.map(t => `
         <div class="tier${t.rec ? ' rec' : ''}">
-          ${t.rec ? '<span class="tier-tag">Recommended</span>' : ''}
-          <div class="tier-name">${esc(t.name)}</div>
-          <div class="tier-price">${price(t.price, { service: svc.name, tier: t.name }, R.money)}${t.plus ? '+' : ''}${t.per ? `<span class="tier-period"> /${t.per}</span>` : ''}</div>
+          <div class="tier-top"><div class="tier-name">${esc(t.name)}</div>${t.rec ? '<span class="tier-tag">Recommended</span>' : ''}</div>
+          <div class="tier-price">${price(t.price, { service: svc.name, tier: t.name }, R.money)}${t.plus ? '+' : ''}${t.per ? `<span class="tier-per"> /${t.per}</span>` : ''}</div>
           <div class="tier-period">${esc(t.period)}</div>
           <p class="tier-desc">${esc(t.desc)}</p>
-          <ul class="tier-feats">${t.feats.map(f => `<li><span>${esc(f)}</span></li>`).join('')}</ul>
+          <ul class="tier-feats">${t.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
           ${R.tierCta(svc, t)}
         </div>`).join('');
 
   const faqs = svc.faqs.map(f => `
-        <details class="faq">
-          <summary>${esc(f.q)}</summary>
-          <p>${f.a}</p>
-        </details>`).join('');
+        <details class="faq-item-accordion"><summary class="faq-q-accordion">${esc(f.q)}</summary><div class="faq-a-accordion">${f.a}</div></details>`).join('');
 
   const otherLinks = others.map(s =>
-    `        <a href="${R.path(s.slug)}">${esc(s.name)} <span aria-hidden="true">→</span></a>`).join('\n');
+    `        <a href="${R.path(s.slug)}"><span class="idx-n">${pad(all.indexOf(s))}</span><span class="idx-name">${esc(s.name)}</span><span class="idx-go" aria-hidden="true">→</span></a>`).join('\n');
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -327,119 +340,181 @@ ${R.head(svc)}
 ${JSON.stringify(jsonLd, null, 2)}
 </script>
 <link rel="stylesheet" href="/theme.css">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/service.css">
+<script>document.documentElement.classList.add('js-ready');</script>
 </head>
-<body>
+<body class="studio svc-page">
+
 <a href="#main" class="skip-link">Skip to main content</a>
 
-<header class="site-head">
-  <div class="wrap">
-    <a href="${R.home}" class="logo" aria-label="Prismatic Syntax - go to homepage">
-      <img class="logo-dark" src="/brand/logo-on-dark.svg" alt="Prismatic Syntax" width="270" height="62"><img class="logo-light" src="/brand/logo.svg" alt="" width="270" height="62">
-    </a>
-    <a href="${R.services}" class="head-back">All services</a>
+<header>
+<nav aria-label="Main navigation">
+  <a href="${R.home}" class="logo" aria-label="Prismatic Syntax - go to homepage">
+    ${LOGO_SVG}
+  </a>
+  <ul class="nav-links">
+    <li><a href="${R.home}">Home</a></li>
+    <li class="nav-has-sub">
+      <a href="${R.services}" class="active" aria-haspopup="true">Services</a>
+      <ul class="nav-sub">
+${all.map(s => `        <li><a href="${R.path(s.slug)}"${s.slug === svc.slug ? ' aria-current="page"' : ''}>${esc(s.nav)}</a></li>`).join('\n')}
+        <li class="nav-sub-all"><a href="${R.services}">All services →</a></li>
+      </ul>
+    </li>
+    <li><a href="${R.home}#packages">Packages</a></li>
+    <li><a href="${R.home}#blog">Blog</a></li>
+    <li><a href="${R.home}#contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    ${R === ZA ? `<a class="nav-region" href="${INTL_R.path(svc.slug)}">International →</a>` : ''}
+    ${R.navCta(svc)}
   </div>
+  <button class="hamburger" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false"><span></span><span></span></button>
+</nav>
 </header>
 
+<div class="mobile-menu" id="mobileMenu">
+  <a class="mob-main" href="${R.home}"><span>01</span>Home</a>
+  <a class="mob-main" href="${R.services}"><span>02</span>Services</a>
+  <div class="mob-subs">
+${all.map(s => `    <a class="mob-sub" href="${R.path(s.slug)}">${esc(s.nav)}</a>`).join('\n')}
+  </div>
+  <a class="mob-main" href="${R.home}#packages"><span>03</span>Packages</a>
+  <a class="mob-main" href="${R.home}#blog"><span>04</span>Blog</a>
+  <a class="mob-main" href="${R.home}#contact"><span>05</span>Contact</a>
+</div>
+
 <main id="main">
-  <div class="wrap">
 
-    <section class="hero">
-      <span class="kicker">${esc(svc.hero.kicker)}</span>
+  <div class="hero s-hero">
+    <p class="hero-word s-word" aria-hidden="true" style="--len:${longest}">${svc.nav.split(' ').map(w => `<span>${esc(w)}</span>`).join('')}</p>
+    <div class="hero-media s-beam" aria-hidden="true"><i class="s-ray"></i><i class="s-fan"></i><svg class="s-prism" viewBox="0 0 100 88"><polygon points="50 2 98 86 2 86"/></svg></div>
+    <div class="wrap hero-in">
+      <ul class="hero-meta">
+        <li><a href="${R.services}">Services</a> <span class="s-of">${nn} / ${pad(all.length - 1)}</span></li>
+        <li>${esc(svc.hero.kicker)}</li>
+        <li>${fromPrice ? `From <span class="s-from">${fromPrice}</span>` : esc(discipline)}</li>
+      </ul>
       <h1>${esc(before)}<span class="hl">${esc(hl)}</span>${esc(after)}</h1>
-      <p class="lede">${esc(svc.hero.lede)}</p>
-      <div class="cta-row">
-        ${R.heroCta(svc)}
-        <a class="btn btn-ghost" href="#pricing">See pricing</a>
+      <div class="hero-foot">
+        <p class="hero-sub">${esc(svc.hero.lede)}</p>
+        <div class="hero-ctas">
+          ${R.heroCta(svc)}
+          <a class="link" href="#pricing">See pricing <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <section class="sec">
-      <h2>What's included</h2>
-      <p class="sec-sub">Everything below is part of the work, not an upsell once you have started.</p>
-      <div class="incl-grid">
-        ${included}
-      </div>
-    </section>
+  <div class="block" id="included">
+    <div class="wrap">
+      <div class="block-head s-head"><p class="lbl"><span>01</span>Included</p><h2 class="h2">What's included</h2><p class="block-note">Everything below is part of the work, not an upsell once you have started.</p></div>
+      <ul class="s-incl">${included}
+      </ul>
+    </div>
+  </div>
 
-    <section class="sec">
-      <h2>Who it's for</h2>
-      <ul class="who">
+  <div class="block band-ink">
+    <div class="wrap split">
+      <div class="block-head"><p class="lbl"><span>02</span>Fit</p><h2 class="h2">Who it's for</h2></div>
+      <ul class="s-who">
 ${who}
       </ul>
-    </section>
+    </div>
+  </div>
 
-    <section class="sec" id="pricing">
-      <h2>Pricing</h2>
-      <p class="sec-sub">${esc(svc.pricing.lead)}${R.vat}</p>
-      <div class="tiers t${svc.pricing.cols}">
-        ${tiers}
+  <div class="block" id="pricing">
+    <div class="wrap">
+      <div class="block-head s-head"><p class="lbl"><span>03</span>Pricing</p><h2 class="h2">What it costs</h2><p class="block-note">${esc(svc.pricing.lead)}${R.vat}</p></div>
+      <div class="s-tiers t${svc.pricing.cols}">${tiers}
       </div>
-      <p class="price-note">${svc.pricing.note ? svc.pricing.note + ' ' : ''}${NO_CONCEPT_OFFER.has(svc.slug) ? '' : "Not sure yet? We'll build your homepage concept free, and you owe nothing if you don't go ahead."}</p>
-    </section>
+      <p class="fine">${svc.pricing.note ? svc.pricing.note + ' ' : ''}${NO_CONCEPT_OFFER.has(svc.slug) ? '' : "Not sure yet? We'll build your homepage concept free, and you owe nothing if you don't go ahead."}</p>
+    </div>
+  </div>
 
-    <section class="sec">
-      <h2>Questions about ${esc(svc.name.toLowerCase())}</h2>
-      <div class="faqs">${faqs}
+  <div class="block block-mist" id="faq">
+    <div class="wrap split">
+      <div class="block-head"><p class="lbl"><span>04</span>Questions</p><h2 class="h2">Questions about ${esc(svc.name.toLowerCase())}</h2></div>
+      <div class="faq">${faqs}
       </div>
-    </section>
+    </div>
+  </div>
 
-    <section class="sec">
-      <h2>Other things we do</h2>
-      <div class="svc-links">
+  <div class="block">
+    <div class="wrap split">
+      <div class="block-head"><p class="lbl"><span>05</span>More</p><h2 class="h2">Other things we do</h2><a class="link" href="${R.services}">All services <span aria-hidden="true">→</span></a></div>
+      <div class="idx">
 ${otherLinks}
       </div>
-    </section>
+    </div>
+  </div>
 
-    <section class="close-cta">
-      <h2>Tell us what you need</h2>
-      <p>Send a message with what your business does and what you are trying to fix. We'll come back with a straight answer on whether we can help and what it would cost.</p>
-      <div class="cta-row">
+  <div class="block band-ink closer s-closer">
+    <div class="wrap">
+      <p class="lbl"><span>06</span>Start</p>
+      <h2 class="closer-line">Tell us what you need</h2>
+      <p class="s-close-p">Send a message with what your business does and what you are trying to fix. We'll come back with a straight answer on whether we can help and what it would cost.</p>
+      <div class="s-ctas">
         ${R.closeCtas(svc)}
       </div>
-      <p class="hours">${R.hours}</p>
-    </section>
-
+      <p class="s-hours">${R.hours}</p>
+    </div>
   </div>
+
 </main>
 
-<footer class="site-foot">
+<footer>
   <div class="wrap">
-    <div>
-      <img src="/brand/logo-on-dark.svg" alt="Prismatic Syntax" width="270" height="62">
-      <p class="foot-desc">${esc(R.footDesc)}</p>
-      <p class="foot-contact">
+    <div class="foot-top">
+      <p class="lbl"><span>→</span>Say hello</p>
+      <a class="foot-mail" href="mailto:${EMAIL}">${EMAIL}</a>
+    </div>
+    <div class="foot-cols">
+      <div>
+        <div class="foot-h">Studio</div>
+        <ul class="foot-links">
+${R.company.map(([label, href]) => `          <li><a href="${href}">${label}</a></li>`).join('\n')}
+        </ul>
+      </div>
+      <div>
+        <div class="foot-h">What we do</div>
+        <ul class="foot-links">
+${all.map(s => `          <li><a href="${R.path(s.slug)}">${esc(s.nav)}</a></li>`).join('\n')}
+        </ul>
+      </div>
+      <div>
+        <div class="foot-h">Contact</div>
+        <p class="foot-hours foot-contact">
         ${R.footContact}
-      </p>
+        </p>
+      </div>
+      <div>
+        <div class="foot-h">Legal</div>
+        <ul class="foot-links">
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="/refund-policy">Refund Policy</a></li>
+        </ul>
+      </div>
     </div>
-    <div>
-      <div class="foot-h">Company</div>
-      <ul class="foot-links">
-${R.company.map(([label, href]) => `        <li><a href="${href}">${label}</a></li>`).join('\n')}
-      </ul>
+    <div class="foot-brand">
+      <img class="logo-lockup" src="/brand/logo-on-dark.svg" alt="Prismatic Syntax" width="270" height="62">
+      <p class="foot-desc">${esc(R.footDesc)}</p>
     </div>
-    <div>
-      <div class="foot-h">Services</div>
-      <ul class="foot-links">
-${all.map(s => `        <li><a href="${R.path(s.slug)}">${esc(s.nav)}</a></li>`).join('\n')}
-      </ul>
-    </div>
-    <div>
-      <div class="foot-h">Legal</div>
-      <ul class="foot-links">
-        <li><a href="/privacy">Privacy Policy</a></li>
-        <li><a href="/terms">Terms of Service</a></li>
-        <li><a href="/refund-policy">Refund Policy</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot-bottom">
-    <div class="wrap">© 2026 Prismatic Syntax. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund-policy">Refunds</a></div>
   </div>
 </footer>
+<div class="foot-bottom">
+  <div class="wrap">
+    <p>© 2026 Prismatic Syntax. A full-stack creative agency.</p>
+    <p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/refund-policy">Refund Policy</a></p>
+  </div>
+</div>
 
-<a href="${attr(waLink(`Hi Kabelo, I'd like to talk about ${svc.name.toLowerCase()} for my business.`))}" class="wa-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">${waIcon(27)}</a>
+${R.floatCta(svc)}
 <script src="/home.js" defer></script>
+<script src="/service.js" defer></script>
+<script src="/studio.js" defer></script>
 </body>
 </html>
 `;

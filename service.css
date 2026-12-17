@@ -1,0 +1,123 @@
+/* The service pages (/services/<slug> and /international/<slug>), rebuilt December 17, 2026
+   in the agency look of the entry pages: studio.css carries the nav, type, blocks, FAQ,
+   closer and footer, and this file adds what only a service page has. The hero is a
+   light beam drawn in CSS (no WebGL on these pages, so they stay light on every phone),
+   with the service's name as a giant wordmark behind it. Still no backdrop-filter. */
+
+/* ── hero ── */
+.s-hero { min-height: min(100svh, 980px); }
+.s-hero h1 { max-width: 15ch; font-size: clamp(40px, 5.8vw, 100px); }
+.s-word { top: 46%; font-size: min(17.5vw, 290px, calc((100vw - 2 * var(--pad)) / (var(--len) * .58))); }
+.s-word span + span { padding-left: 10%; }
+.hero-meta a { color: #fff; border-bottom: 1px solid var(--line-dark); transition: border-color .3s var(--ease); }
+.hero-meta a:hover { border-bottom-color: currentColor; }
+.s-of { margin-left: 8px; color: var(--blue-light); font-variant-numeric: tabular-nums; }
+.s-from { color: #fff; font-variant-numeric: tabular-nums; }
+.s-from small { font-size: 1em; color: var(--grey-dark); }
+
+/* The beam: white light comes in from the left, meets a glass prism and leaves as a fan
+   of colour, the same idea as the homepage's prism beam, in two gradients and a line. */
+.s-beam { --px: 58%; --py: 46%; }
+.s-beam::before { left: var(--px); top: var(--py); width: min(62vw, 70svh, 760px); }
+.s-ray { position: absolute; left: -4%; top: var(--py); width: calc(var(--px) + 4%); height: 2px; transform-origin: 100% 50%; rotate: -9deg; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55) 40%, #fff); box-shadow: 0 0 22px 3px rgba(255, 255, 255, .22); }
+.s-fan { position: absolute; left: var(--px); top: calc(var(--py) - 34%); width: calc(100% - var(--px) + 4%); height: 68%; clip-path: polygon(0 49.4%, 100% 0, 100% 100%, 0 50.6%); background: linear-gradient(180deg, #ff4d4d 0%, #ff9f2e 17%, #ffe44d 33%, #44e08a 50%, #33b8ff 67%, #4a62ff 83%, #a05cff 100%); opacity: .5; mix-blend-mode: screen; transform-origin: 0 50%; }
+.s-prism { position: absolute; left: var(--px); top: var(--py); width: clamp(84px, 9vw, 150px); translate: -50% -56%; overflow: visible; }
+.s-prism polygon { fill: color-mix(in srgb, var(--blue) 14%, transparent); stroke: rgba(255, 255, 255, .7); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+@media (prefers-reduced-motion: no-preference) {
+  .s-fan { animation: s-fan 7s var(--ease) infinite alternate; }
+  .js-ready .s-ray { animation: s-ray 1.2s .2s var(--ease) both; }
+  .js-ready .s-fan { animation: s-open 1.1s .9s var(--ease) both, s-fan 7s 2s var(--ease) infinite alternate; }
+  @keyframes s-ray { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes s-open { from { opacity: 0; scale: .2 1; } }
+  @keyframes s-fan { to { opacity: .68; scale: 1 1.06; } }
+}
+
+/* ── what's included: a hairline grid, numbered, the icon turning blue on hover ── */
+.s-head { display: grid; grid-template-columns: 5fr 7fr; gap: 20px clamp(40px, 6vw, 120px); align-items: end; }
+.s-head .lbl { grid-column: 1 / -1; margin-bottom: 0; }
+.s-head .block-note { margin-top: 0; justify-self: end; }
+.s-incl { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--text); border-left: 1px solid var(--line); }
+.s-inc { position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 280px; padding: clamp(22px, 2.2vw, 32px); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background-color .4s var(--ease); }
+.s-inc:hover { background: var(--mist); }
+.s-inc-n { font: 500 13px/1 var(--f-display); color: var(--blue); font-variant-numeric: tabular-nums; }
+.s-inc-ico { margin: auto 0 8px; color: var(--grey); transition: color .4s var(--ease), translate .4s var(--ease); }
+.s-inc:hover .s-inc-ico { color: var(--blue); translate: 0 -4px; }
+.s-inc h3 { font: 500 clamp(20px, 1.7vw, 26px)/1.1 var(--f-display); letter-spacing: -.03em; }
+.s-inc p { font-size: var(--fs-small); line-height: 1.55; color: var(--grey); }
+
+/* ── who it's for: big rows on ink ── */
+.s-who { border-top: 1px solid var(--line-dark); }
+.s-who li { padding: clamp(22px, 2.4vw, 34px) 0; border-bottom: 1px solid var(--line-dark); font-size: var(--fs-body-sm); line-height: 1.55; color: var(--grey-dark); }
+.s-who strong { display: block; margin-bottom: 8px; font: 500 clamp(24px, 2.6vw, 40px)/1.05 var(--f-display); letter-spacing: -.035em; color: #fff; }
+
+/* ── pricing: hairline columns, the recommended one marked in blue ── */
+.s-tiers { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); border-top: 1px solid var(--text); border-bottom: 1px solid var(--line); }
+.s-tiers.t2 { --cols: 2; } .s-tiers.t3 { --cols: 3; } .s-tiers.t4 { --cols: 4; }
+.tier { display: flex; flex-direction: column; padding: 28px 28px 32px 0; }
+.tier + .tier { padding-left: 28px; border-left: 1px solid var(--line); }
+.tier.rec { box-shadow: inset 0 3px 0 var(--blue); }
+.tier-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; }
+.tier-name { font: 500 20px/1.2 var(--f-display); letter-spacing: -.02em; }
+.tier-tag { padding: 5px 10px; border-radius: var(--r-pill); background: var(--blue); color: #fff; font: 600 11px/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; }
+.tier-price { margin-top: clamp(28px, 3vw, 48px); font: 500 clamp(40px, 4.2vw, 68px)/1 var(--f-display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.tier-per { font-size: 16px; letter-spacing: 0; color: var(--grey); }
+.tier-period { margin-top: 10px; font-size: var(--fs-meta); color: var(--grey); }
+.tier-desc { margin-top: 18px; padding-bottom: 22px; border-bottom: 1px solid var(--line); font-size: var(--fs-body-sm); }
+.tier-feats { flex: 1; margin: 20px 0 28px; }
+.tier-feats li { position: relative; padding: 6px 0 6px 20px; font-size: var(--fs-small); color: var(--grey); }
+.tier-feats li::before { content: ''; position: absolute; left: 0; top: 14px; width: 8px; height: 1.5px; background: var(--blue); }
+.tier .btn { align-self: flex-start; }
+.tbc { color: var(--grey); }
+
+/* buttons the service pages share with their CTAs */
+.btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.btn-ghost:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.band-ink .btn-ghost:hover { background: color-mix(in srgb, #fff 10%, transparent); }
+
+/* ── other services ── */
+.idx-name { transition: color .3s var(--ease); }
+
+/* ── the closer ── */
+.s-closer .closer-line { max-width: 11ch; }
+.s-close-p { margin-top: clamp(24px, 3vw, 40px); max-width: 52ch; font-size: var(--fs-lead); color: var(--grey-dark); }
+.s-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: clamp(28px, 3vw, 44px); }
+.s-hours { margin-top: 20px; font-size: var(--fs-meta); color: var(--grey-dark); }
+.foot-contact a:hover { color: var(--blue-light); }
+.foot-desc { margin-top: 18px; max-width: 46ch; font-size: var(--fs-small); color: var(--grey-dark); }
+
+@media (max-width: 1180px) {
+  .s-incl { grid-template-columns: repeat(2, 1fr); }
+  .s-tiers.t4 { --cols: 2; }
+  .s-tiers.t4 .tier:nth-child(3) { padding-left: 0; border-left: 0; }
+  .s-tiers.t4 .tier:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 1080px) {
+  .s-beam { --px: 70%; --py: 36%; }
+  .s-word { top: 34%; }
+  .s-head { grid-template-columns: 1fr; }
+  .s-head .block-note { justify-self: start; }
+  .s-tiers.t3 { --cols: 1; }
+  .s-tiers.t3 .tier, .s-tiers.t3 .tier + .tier { padding: 28px 0 32px; border-left: 0; }
+  .s-tiers.t3 .tier + .tier { border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  .s-hero { min-height: auto; }
+  .s-hero .hero-in { padding-top: 24px; }
+  .s-hero h1 { padding-top: clamp(150px, 34vh, 260px); }
+  .s-beam { --px: 74%; --py: 30%; }
+  .s-fan { opacity: .42; }
+  .s-word { top: 27%; }
+  .hero-meta li:nth-child(2) { display: list-item; }
+  .s-hero .hero-meta { grid-template-columns: 1fr; gap: 6px; }
+  .s-hero .hero-meta li:last-child { text-align: left; }
+  .s-incl { grid-template-columns: 1fr; }
+  .s-inc { min-height: 0; }
+  .s-inc-ico { margin: 4px 0; }
+  .s-tiers, .s-tiers.t2, .s-tiers.t4 { --cols: 1; }
+  .s-tiers .tier, .s-tiers .tier + .tier { padding: 28px 0 32px; border-left: 0; }
+  .s-tiers .tier + .tier { border-top: 1px solid var(--line); }
+  .s-tiers .tier.rec { padding-top: 32px; }
+  .s-ctas .btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .s-inc:hover .s-inc-ico { translate: none; } }
+@media print { .s-beam, .s-word { display: none; } }

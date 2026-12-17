@@ -444,3 +444,101 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(88px, 11vw, 176
   .hero-media { opacity: .9; }
   .hero-media::before { top: 40%; width: min(110vw, 76svh); }
 }
+
+/* ── the prism pile and the agency look (December 17, 2026) ──
+   After studying the Awwwards agency winners: a giant wordmark behind physical 3D you can
+   push (prism.js), a numbers strip, the services as four disciplines, a curved carousel of
+   client work, a section rail and a floating dock. Still no backdrop-filter anywhere. */
+:root { --fs-h2: clamp(38px, 6vw, 104px); --fs-hero: clamp(40px, 6.2vw, 108px); }
+.hero h1 { max-width: 13ch; }
+.hero-word { position: absolute; z-index: 0; left: 0; right: 0; top: 50%; translate: 0 -52%; padding: 0 var(--pad); max-width: var(--wrap); margin: 0 auto; font: 600 clamp(64px, 17.5vw, 290px)/.8 var(--f-display); letter-spacing: -.065em; color: color-mix(in srgb, var(--blue) 24%, var(--ink)); pointer-events: none; user-select: none; }
+.hero-word span { display: block; }
+.hero-word span + span { padding-left: 12%; }
+.hero-media::before { left: 66%; top: 43%; width: min(64vw, 80svh, 860px); background: radial-gradient(closest-side, color-mix(in srgb, var(--blue) 26%, transparent), transparent 70%); }
+.hero.is-holding { cursor: grabbing; }
+.hero-hold { top: calc(var(--nav-h) + clamp(84px, 11vh, 130px)); translate: none; text-align: right; letter-spacing: .12em; }
+.hero-hold br { display: block; }
+.hero.is-apart .hero-hold { opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .js-ready .hero-word span { animation: hero-rise 1.4s var(--ease) both; }
+  .js-ready .hero-word span + span { animation-delay: .12s; }
+}
+@media (max-width: 1080px) {
+  .hero-media::before { left: 50%; top: 37%; width: min(110vw, 60svh); }
+  .hero-word { top: 36%; font-size: clamp(64px, 21vw, 220px); }
+}
+@media (max-width: 760px) {
+  .hero-hold { text-align: left; }
+  .hero-hold br { display: none; }
+  .hero-hold .h-fine, .hero-hold .h-touch { white-space: normal; }
+  .hero-word { top: 33%; font-size: 23vw; }
+  .hero-word span + span { padding-left: 8%; }
+}
+
+/* the numbers strip, straight under the hero: facts only */
+.stats { background: var(--ink); color: #fff; }
+.stats-in { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-dark); }
+.stats-in li { display: flex; flex-direction: column; gap: 14px; padding: clamp(28px, 3.4vw, 52px) clamp(16px, 2vw, 32px) clamp(32px, 4vw, 60px) 0; }
+.stats-in li + li { padding-left: clamp(16px, 2vw, 32px); border-left: 1px solid var(--line-dark); }
+.stat-v { font: 500 clamp(48px, 6.4vw, 112px)/.85 var(--f-display); letter-spacing: -.06em; }
+.stat-v small { margin-left: .18em; font-size: .3em; letter-spacing: -.02em; color: var(--blue-light); }
+.stat-l { max-width: 24ch; font-size: var(--fs-meta); line-height: 1.45; color: var(--grey-dark); }
+@media (max-width: 760px) {
+  .stats-in { grid-template-columns: 1fr 1fr; }
+  .stats-in li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .stats-in li:nth-child(n+3) { border-top: 1px solid var(--line-dark); }
+}
+
+/* what we do: four disciplines, brand first */
+.disc { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+.disc-i { display: flex; flex-direction: column; gap: 14px; padding: clamp(24px, 2.6vw, 40px); background: var(--mist); transition: background-color .4s var(--ease); }
+.disc-i:hover { background: var(--paper); }
+.disc-n { font: 500 13px/1 var(--f-display); color: var(--blue); }
+.disc-h { font: 500 clamp(34px, 3.8vw, 60px)/.95 var(--f-display); letter-spacing: -.05em; }
+.disc-d { max-width: 30ch; font-size: var(--fs-meta); line-height: 1.5; opacity: .75; }
+.disc-s { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+.disc-s a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font: 500 15px/1.25 var(--f-display); letter-spacing: -.01em; transition: color .3s var(--ease); }
+.disc-s a span { transition: translate .3s var(--ease); }
+.disc-s a:hover { color: var(--blue); }
+.disc-s a:hover span { translate: 5px 0; }
+@media (max-width: 760px) { .disc { grid-template-columns: 1fr; } }
+
+/* client work on a curved ring you can spin (studio.js); a plain grid without JS or for reduced motion */
+.logos-stage { position: relative; height: clamp(230px, 25vw, 360px); perspective: 2000px; perspective-origin: 50% 45%; overflow: hidden; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.logos-stage.is-drag { cursor: grabbing; }
+.logos.is-ring { position: absolute; inset: 0; display: block; background: none; border: 0; transform-style: preserve-3d; }
+.logos.is-ring li { position: absolute; left: 50%; top: 50%; width: var(--cw); height: calc(var(--cw) * .62); margin: calc(var(--cw) * -.31) 0 0 calc(var(--cw) / -2); padding: 9%; aspect-ratio: auto; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 24px 60px -30px rgba(5, 9, 13, .35); backface-visibility: hidden; transform: rotateY(calc(var(--i) * var(--step) + var(--rot, 0deg))) translateZ(var(--r)); }
+.logos.is-ring img { pointer-events: none; -webkit-user-drag: none; }
+.logos-more { margin-top: clamp(18px, 2vw, 28px); text-align: center; }
+.logos-more a { display: inline-flex; align-items: center; gap: 10px; font: 500 clamp(18px, 1.8vw, 26px)/1.1 var(--f-display); letter-spacing: -.03em; color: var(--blue); }
+
+/* the section rail: where you are on the home page, on wide screens */
+.rail { position: fixed; z-index: 250; right: clamp(14px, 1.6vw, 28px); top: 50%; translate: 0 -50%; display: none; flex-direction: column; gap: 4px; opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility 0s .4s; }
+.rail.is-shown { opacity: 1; visibility: visible; transition-delay: 0s; }
+.rail a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 4px 0; font: 500 11px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--grey); transition: color .3s var(--ease); }
+.rail a span { opacity: 0; translate: 6px 0; transition: opacity .3s var(--ease), translate .3s var(--ease); }
+.rail:hover a span, .rail a.is-on span { opacity: 1; translate: 0 0; }
+.rail a::after { content: ''; width: 18px; height: 1px; background: currentColor; transition: width .3s var(--ease); }
+.rail a.is-on { color: var(--text); }
+.rail.on-dark a { color: var(--grey-dark); }
+.rail.on-dark a.is-on { color: #fff; }
+.rail a.is-on::after { width: 36px; }
+@media (min-width: 1181px) { .rail { display: flex; } }
+
+/* the floating dock: once the hero has gone, the nav moves to a pill at the bottom */
+.dock { position: fixed; z-index: 260; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); display: none; align-items: center; gap: 4px; padding: 6px; border-radius: var(--r-pill); background: var(--ink); color: #fff; box-shadow: 0 18px 50px -20px rgba(5, 9, 13, .6), inset 0 0 0 1px var(--line-dark); translate: -50% 140%; opacity: 0; transition: translate .5s var(--ease), opacity .4s var(--ease); }
+.dock.is-shown { translate: -50% 0; opacity: 1; }
+.dock a { padding: 11px 16px; border-radius: var(--r-pill); font: 500 14px/1 var(--f-display); letter-spacing: -.01em; white-space: nowrap; transition: background-color .3s var(--ease), color .3s var(--ease); }
+.dock a:hover, .dock a.active { background: color-mix(in srgb, #fff 10%, transparent); }
+.dock .dock-cta { margin-left: 6px; background: var(--blue); }
+.dock .dock-cta:hover { background: var(--blue-light); color: var(--ink); }
+nav { transition: translate .45s var(--ease), background-color .3s, border-color .3s, color .3s; }
+@media (min-width: 761px) {
+  .dock { display: flex; }
+  body.is-docked nav { translate: 0 -100%; }
+  body.is-docked .to-top { bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock, nav, .rail, .rail a span { transition: opacity .3s; }
+}
+@media print { .rail, .dock, .hero-word { display: none; } }

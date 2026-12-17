@@ -693,7 +693,21 @@ const homeCards = SERVICES.map((s, i) => `        <a class="svc-row" href="${ZA.
   `<span class="svc-tags">${s.cardList.slice(0, 3).map(esc).join(' · ')}</span>` +
   `<span class="svc-go" aria-hidden="true">→</span></a>`).join('\n');
 // The home view's short index of services on /south-africa: names only.
-const saHomeServices = SERVICES.map((s, i) => `          <li><a href="${ZA.path(s.slug)}"><span class="idx-n">${pad2(i)}</span><span class="idx-name">${esc(s.name)}</span><span class="idx-go" aria-hidden="true">→</span></a></li>`).join('\n');
+// The home view's "What we do": the services grouped into the four disciplines of a
+// full-stack creative agency (December 2026), brand first, so the page no longer reads
+// as a web shop. Every service still links to its own page.
+const DISCIPLINES = [
+  ['Brand', 'A logo, colours and type that make you recognisable everywhere.', ['brand-identity']],
+  ['Digital', 'Websites, online shops and booking, designed and built by hand.', ['web-design', 'ecommerce', 'booking-systems']],
+  ['Content', 'Words and video that sound like you and answer what customers ask.', ['copywriting', 'video-editing']],
+  ['Growth', 'Get found on Google, and keep everything running once it is live.', ['seo', 'maintenance']]
+];
+function disciplines(path) {
+  return DISCIPLINES.map(([name, line, slugs], i) => `          <li class="disc-i"><span class="disc-n">${String(i + 1).padStart(2, '0')}</span><h3 class="disc-h">${name}</h3><p class="disc-d">${esc(line)}</p><ul class="disc-s">` +
+    slugs.map(slug => { const s = SERVICES.find(x => x.slug === slug); if (!s) throw new Error(`no service ${slug}`); return `<li><a href="${path(slug)}">${esc(s.name)}<span aria-hidden="true">→</span></a></li>`; }).join('') +
+    `</ul></li>`).join('\n');
+}
+const saHomeServices = disciplines(slug => ZA.path(slug));
 
 const footerServices = SERVICES.map(s =>
   `          <li><a href="/services/${s.slug}">${esc(s.nav)}</a></li>`).join('\n');
@@ -746,15 +760,15 @@ const intlServices = SERVICES.map((s, i) => `        <a class="svc-row" href="${
   `<span class="svc-tags">${s.cardList.slice(0, 3).map(esc).join(' · ')}</span>` +
   `<span class="svc-go" aria-hidden="true">→</span></a>`).join('\n');
 // The home view's short index of services: names only.
-const intlHomeServices = SERVICES.map((s, i) => `          <li><a href="${INTL_R.path(s.slug)}"><span class="idx-n">${two(i)}</span><span class="idx-name">${esc(s.name)}</span><span class="idx-go" aria-hidden="true">→</span></a></li>`).join('\n');
+const intlHomeServices = disciplines(slug => INTL_R.path(slug));
 // The footer's Services column.
 const intlNavServices = SERVICES.map(s => `        <li><a href="${INTL_R.path(s.slug)}">${esc(s.nav)}</a></li>`).join('\n');
 const intlFootServices = SERVICES.map(s => `          <li><a href="${INTL_R.path(s.slug)}">${esc(s.nav)}</a></li>`).join('\n');
 const intlMobServices = SERVICES.map(s => `    <a class="mob-sub" href="${INTL_R.path(s.slug)}">${esc(s.nav)}</a>`).join('\n');
 // Three ways in on the home view, with the starting figures from lib/pricing-usd.js.
-const intlPaths = `        <a class="way" href="#packages"><span class="way-n">01</span><span class="way-q">“I need a website”</span><span class="way-v">Build</span><span class="way-d">A new site or a full redesign. From <strong>${usd(USD_PACKAGES.Starter)}</strong>.</span><span class="way-go" aria-hidden="true">→</span></a>
+const intlPaths = `        <a class="way" href="#packages"><span class="way-n">01</span><span class="way-q">“We need to look the part”</span><span class="way-v">Make</span><span class="way-d">A new website and brand look, or a full redesign. From <strong>${usd(USD_PACKAGES.Starter)}</strong>.</span><span class="way-go" aria-hidden="true">→</span></a>
         <a class="way" href="#retainers"><span class="way-n">02</span><span class="way-q">“I already have a site”</span><span class="way-v">Maintain</span><span class="way-d">Hosting, backups and small changes, every month. From <strong>${usd(USD_RETAINER_FROM)}</strong> a month.</span><span class="way-go" aria-hidden="true">→</span></a>
-        <a class="way" href="#services"><span class="way-n">03</span><span class="way-q">“I need more enquiries”</span><span class="way-v">Grow</span><span class="way-d">SEO, your Google profile and copy that brings in enquiries.</span><span class="way-go" aria-hidden="true">→</span></a>`;
+        <a class="way" href="#services"><span class="way-n">03</span><span class="way-q">“I need more enquiries”</span><span class="way-v">Grow</span><span class="way-d">SEO, your Google profile, copy and video that bring in enquiries.</span><span class="way-go" aria-hidden="true">→</span></a>`;
 
 // USD figures are Kabelo's to set in lib/pricing-usd.js, never converted from
 // the rand sheet. Until every one is filled in, the section is one quote-on-call

@@ -418,10 +418,12 @@ void main() {
 
 
   // ---------- the prism field (Dec 17, 2026, evening) ----------
-  // A floor of triangular columns, tiled edge to edge the way triangles tile, that rises and
-  // falls like a slow sea. A hill of prisms follows the cursor (or wanders by itself when no
-  // one is pointing), a click or a tap sends a ring of prisms up and out from that spot, and
-  // the columns that rise highest light up in the brand blue on their tops. Every column is
+  // A floor of triangular columns, tiled edge to edge the way triangles tile, that moves like
+  // water: a long swell rolls in towards the viewer, the cursor (or, when no one is pointing,
+  // a slow drifting point) holds up a mound that leaves a wake as it moves, and a click or a
+  // tap drops in like a stone, throwing up a splash and rings that spread, cross and fade.
+  // The columns the pointer stirs up light up in the brand blue on their tops. The ripples are
+  // a real wave simulation over the grid, run on the CPU (a few thousand cells is cheap). Every column is
   // one instanced draw, and all the movement is worked out on the GPU from a few numbers,
   // so it stays cheap even with a couple of thousand prisms.
   const FIELD_VERTEX = `
@@ -429,10 +431,9 @@ attribute vec3 aPos;
 attribute vec3 aNrm;
 attribute vec4 aInst;
 attribute float aMat;
+attribute float aH;
 uniform mat4 uVP;
 uniform float uT;
-uniform vec3 uPtr;
-uniform vec4 uRip[4];
 uniform float uSc;
 uniform float uLift;
 varying vec3 vN;
@@ -441,21 +442,18 @@ varying vec3 vBase;
 varying float vRough;
 varying float vIri;
 varying float vGlow;
+// one train of swell rolling in towards the viewer: deep-water speed (longer waves travel
+// faster) and crests a little sharper than the troughs, as on real water
+float swell(vec2 c, vec2 dir, float k, float a) {
+  float th = dot(c, normalize(dir)) * k - sqrt(9.8 * k) * 0.42 * uT;
+  return a * (2.0 * pow(0.5 + 0.5 * cos(th), 1.7) - 0.75);
+}
 void main() {
   vec2 c = aInst.xy;
-  float h = 0.32 * sin(c.x * 0.33 + uT * 0.5) * sin(c.y * 0.27 - uT * 0.37);
-  h += 0.16 * sin(c.x * 0.8 - c.y * 0.6 + uT * 0.8 + aInst.w * 6.2832);
-  h += 0.06 * sin(uT * 1.3 + aInst.w * 40.0);
-  float d = distance(c, uPtr.xy);
-  h += uPtr.z * 2.8 * exp(-d * d / 7.0);
-  for (int i = 0; i < 4; i++) {
-    vec4 R = uRip[i];
-    if (R.w > 0.0) {
-      float k = distance(c, R.xy) - R.z * 6.5;
-      h += R.w * 2.2 * exp(-k * k * 0.45) * exp(-R.z * 0.6);
-    }
-  }
-  vGlow = smoothstep(0.75, 2.1, h);
+  float sw = swell(c, vec2(0.18, 1.0), 0.42, 0.42) + swell(c, vec2(-0.5, 1.0), 0.75, 0.2) + swell(c, vec2(0.75, 1.0), 1.4, 0.07);
+  float h = sw + aH;
+  // what the pointer stirs up glows; the swell only catches a little light on its crests
+  vGlow = clamp(smoothstep(0.3, 1.5, aH + sw * 0.35) + 0.18 * smoothstep(0.45, 0.85, sw), 0.0, 1.0);
   h -= uLift * 4.0;
   float fs = aInst.z > 0.5 ? -1.0 : 1.0;
   float y = aPos.z > 0.0 ? h - (0.5 - aPos.z) * uSc : -7.0 + (aPos.z + 0.5) * uSc;
@@ -560,13 +558,13 @@ void main() {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, shape.idx, gl.STATIC_DRAW);
     const A = name => gl.getAttribLocation(program, name);
-    const aPos = A('aPos'), aNrm = A('aNrm'), aInst = A('aInst'), aMat = A('aMat');
+    const aPos = A('aPos'), aNrm = A('aNrm'), aInst = A('aInst'), aMat = A('aMat'), aH = A('aH');
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
     gl.enableVertexAttribArray(aNrm);
     gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 24, 12);
     const u = name => gl.getUniformLocation(program, name);
-    const loc = { vp: u('uVP'), t: u('uT'), ptr: u('uPtr'), rip: u('uRip'), sc: u('uSc'), lift: u('uLift'), cam: u('uCam'), fog: u('uFogR'), res: u('uRes'), narrow: u('uNarrow') };
+    const loc = { vp: u('uVP'), t: u('uT'), sc: u('uSc'), lift: u('uLift'), cam: u('uCam'), fog: u('uFogR'), res: u('uRes'), narrow: u('uNarrow') };
 
     // the floor: triangles side S, alternately pointing back and forward, edge to edge
     const S = small ? 1.05 : 0.95, RH = S * Math.sqrt(3) / 2;
@@ -602,19 +600,38 @@ void main() {
       return cw > 0.5 && Math.abs(cx / cw) < 1 + m && cy / cw < 1 + m && cy / cw > -1 - m * 2;
     };
 
-    const instBuf = gl.createBuffer();
-    let count = 0;
+    // The water: every column is one cell of a wave simulation on the triangle grid. A cell
+    // is pulled towards the level of its three edge neighbours, so a push travels outward as
+    // a ring, spreads, crosses other rings and dies away, the way ripples do on a pond.
+    const instBuf = gl.createBuffer(), hBuf = gl.createBuffer();
+    let count = 0, cx = null, cz = null, nb = null, edge = null, hh = null, vv = null;
     const layout = function () {
-      const rand = rng(7654321 + seed), data = [];
+      const rand = rng(7654321 + seed), data = [], cells = [], at = new Map();
       for (let j = -40; j < 14; j++) {
         for (let i = -60; i <= 60; i++) {
           const down = (i + j) & 1, x = i * S / 2, z = j * RH + (down ? RH / 3 : 2 * RH / 3);
           const pick = rand(), sd = rand();
-          if (!onScreen(x, 0, z, 0.25) && !onScreen(x, 2.5, z, 0.25) && !onScreen(x, -1.5, z, 0.25)) continue;
+          if (!onScreen(x, 0, z, 0.35) && !onScreen(x, 2.5, z, 0.35) && !onScreen(x, -1.5, z, 0.35)) continue;
+          at.set(i + ',' + j, cells.length);
+          cells.push([i, j, down]);
           data.push(x, z, down, sd, pick < 0.93 ? 0 : pick < 0.98 ? 1 : 3);
         }
       }
-      count = data.length / 5;
+      count = cells.length;
+      cx = new Float32Array(count); cz = new Float32Array(count);
+      nb = new Int32Array(count * 3); edge = new Uint8Array(count);
+      hh = new Float32Array(count); vv = new Float32Array(count);
+      cells.forEach(function (c, n) {
+        cx[n] = data[n * 5]; cz[n] = data[n * 5 + 1];
+        // left, right, and across the flat side: the row behind for a forward-pointing
+        // triangle, the row in front for one pointing back
+        const keys = [(c[0] - 1) + ',' + c[1], (c[0] + 1) + ',' + c[1], c[0] + ',' + (c[1] + (c[2] ? -1 : 1))];
+        keys.forEach(function (k, m) {
+          const o = at.has(k) ? at.get(k) : -1;
+          nb[n * 3 + m] = o;
+          if (o < 0) edge[n] = 1;
+        });
+      });
       gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(aInst);
@@ -623,8 +640,27 @@ void main() {
       gl.enableVertexAttribArray(aMat);
       gl.vertexAttribPointer(aMat, 1, gl.FLOAT, false, 20, 16);
       inst.vertexAttribDivisorANGLE(aMat, 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, hBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, hh, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(aH);
+      gl.vertexAttribPointer(aH, 1, gl.FLOAT, false, 4, 0);
+      inst.vertexAttribDivisorANGLE(aH, 1);
     };
-
+    // wave speed about 5 units a second across cells about 0.55 apart
+    const SPACE = S / Math.sqrt(3), C2 = 26 / (SPACE * SPACE);
+    const simulate = function (dt, hx, hz, hs, splash) {
+      for (let n = 0; n < count; n++) {
+        const x = cx[n] - hx, z = cz[n] - hz, d2 = x * x + z * z;
+        let f = 0;
+        for (let m = 0; m < 3; m++) { const o = nb[n * 3 + m]; f += (o < 0 ? 0 : hh[o]) - hh[n]; }
+        let a = C2 * f - 0.35 * hh[n];
+        // under the pointer the water is held up in a mound; moving it leaves a wake
+        if (hs > 0.01 && d2 < 16) a += (hs * 2.3 * Math.exp(-d2 / 3.2) - hh[n]) * 34 * Math.exp(-d2 / 2.2);
+        vv[n] = (vv[n] + a * dt) * (edge[n] ? 0.9 : 1 - 0.45 * dt);
+        if (splash) { const sx = cx[n] - splash[0], sz = cz[n] - splash[1]; vv[n] += splash[2] * Math.exp(-(sx * sx + sz * sz) / 0.7); }
+      }
+      for (let n = 0; n < count; n++) hh[n] += vv[n] * dt;
+    };
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
     gl.clearColor(0, 0, 0, 0);
@@ -672,8 +708,6 @@ void main() {
       return [eye[0] + d[0] * t, eye[2] + d[2] * t];
     };
 
-    const rip = new Float32Array(16);
-    let next = 0;
     const hill = { x: 0, z: 0, s: 0 };
     const start = performance.now();
     let quality = 1, slow = 0, last = 0, simT = 0, apart = 0;
@@ -703,17 +737,19 @@ void main() {
       ptr.moved *= Math.exp(-dt * 4);
       const kf = 1 - Math.exp(-dt * (ptr.on ? 7 : 1.5));
       hill.x += (tx - hill.x) * kf; hill.z += (tz - hill.z) * kf; hill.s += (ts - hill.s) * (1 - Math.exp(-dt * 3));
+      let splash = null;
       if (ptr.tap) {
+        // a tap drops into the water like a stone: a sharp kick, then rings
         const p = floor(ptr.tap);
-        rip.set([p[0], p[1], 0, reduced ? 0.5 : 1], next * 4);
-        next = (next + 1) % 4;
+        splash = [p[0], p[1], reduced ? 12 : 25];
         ptr.tap = null;
       }
-      for (let i = 0; i < 4; i++) {
-        if (rip[i * 4 + 3] <= 0) continue;
-        rip[i * 4 + 2] += dt * (reduced ? 0.4 : 1);
-        if (rip[i * 4 + 2] > 6) rip[i * 4 + 3] = 0;
-      }
+      // fixed small steps keep the water stable whatever the frame rate
+      const steps = Math.max(1, Math.round(dt * (reduced ? 0.4 : 1) / (1 / 180)));
+      const sdt = dt * (reduced ? 0.4 : 1) / steps;
+      for (let k = 0; k < steps; k++) simulate(sdt, hill.x, hill.z, hill.s, k === 0 ? splash : null);
+      gl.bindBuffer(gl.ARRAY_BUFFER, hBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, hh);
       if (hero.classList.contains('is-apart') && (apart += dt) > 1.6) { hero.classList.remove('is-apart'); apart = 0; }
       const hr = hero.getBoundingClientRect();
       const lift = Math.min(1, Math.max(0, -hr.top / (hr.height || 1)));
@@ -721,8 +757,6 @@ void main() {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(loc.vp, false, vp);
       gl.uniform1f(loc.t, simT);
-      gl.uniform3f(loc.ptr, hill.x, hill.z, hill.s);
-      gl.uniform4fv(loc.rip, rip);
       gl.uniform1f(loc.lift, lift);
       gl.uniform2f(loc.res, w, h);
       inst.drawElementsInstancedANGLE(gl.TRIANGLES, shape.idx.length, gl.UNSIGNED_SHORT, 0, count);

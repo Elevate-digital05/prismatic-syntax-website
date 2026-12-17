@@ -1,8 +1,11 @@
-/* The hero's prisms, drawn live in WebGL. Since the evening of Dec 17, 2026 the hero is the
-   prism field (buildField, further down): a floor of triangular columns that rises and falls
-   like a sea, lifts into a glowing blue hill under the cursor and sends a wave out from a
-   click or tap. Adding ?hero=pile to the address brings back the prism pile described next,
-   so the two can be compared.
+/* The hero, drawn live in WebGL. Since the late evening of Dec 17, 2026 the hero is real-looking
+   water (buildWater, near the end): a moonlit sea seen from just above the surface, with the
+   swell rolling in, a glitter path under a low moon and a blue haze on the horizon. A hand
+   moving over it drags a wake, a click or tap drops in like a stone with a splash of foam and
+   rings spreading out, and when no one is touching it a drop lands now and then.
+   Two earlier directions are kept to compare: ?hero=prisms on the address brings back the
+   prism sea (buildField), a floor of triangular columns that moved like water, and ?hero=pile
+   the prism pile described next.
    The prism pile: glossy 3D prisms you can push around.
    Studied from the Awwwards agency winners in December 2026 (Lusion's tumbling studio
    objects most of all): what grips on those sites is real-feeling objects that answer
@@ -764,13 +767,359 @@ void main() {
     };
   };
 
-  // The field is the hero; ?hero=pile on the address brings back the prism pile to compare.
-  const pile = typeof location !== 'undefined' && /[?&]hero=pile\b/.test(location.search);
-  const build = pile ? buildPile : buildField;
-  if (pile) {
+
+  // ---------- the water (the hero since Dec 17, 2026, late evening) ----------
+  // One pass over the screen. Each pixel sends a ray from the camera to a flat sea and
+  // shades the point it hits: the swell's slope comes from a sum of deep-water waves worked
+  // out right here, the ripples from the visitor's hand come from a small simulation on the
+  // CPU that arrives as a texture, and the light is a low moon with a blue haze on the
+  // horizon. Fresnel decides how much is reflection and how much is the dark water below.
+  const WATER_VERTEX = 'attribute vec2 aP; void main() { gl_Position = vec4(aP, 0.0, 1.0); }';
+  const WATER_FRAGMENT = `
+precision highp float;
+uniform vec2 uRes;
+uniform vec3 uEye, uFwd, uRight, uUp, uL;
+uniform float uTan, uAspect, uT, uNarrow, uCell;
+uniform vec4 uRegion;
+uniform sampler2D uRip;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+// the night sky, in linear light, without the hero's own ink underneath
+vec3 sky(vec3 r) {
+  float y = max(r.y, 0.0), m = max(dot(r, uL), 0.0);
+  vec3 c = vec3(0.001, 0.002, 0.006) * (1.0 - y);
+  c += vec3(0.004, 0.018, 0.13) * exp(-y * 11.0) * 0.4;
+  c += vec3(0.05, 0.08, 0.16) * exp(-y * 60.0) * 0.18;
+  c += vec3(0.7, 0.75, 0.9) * pow(m, 4000.0) * 0.35;
+  c += vec3(0.3, 0.4, 0.8) * pow(m, 220.0) * 0.07;
+  c += vec3(0.05, 0.12, 0.5) * pow(m, 6.0) * 0.035;
+  return c;
+}
+vec3 tone(vec3 x) {
+  x *= 1.25;
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 ndc = uv * 2.0 - 1.0;
+  vec3 d = normalize(uFwd + uRight * ndc.x * uTan * uAspect + uUp * ndc.y * uTan);
+  float dither = (hash(gl_FragCoord.xy + fract(uT * 7.0) * 91.0) - 0.5) / 255.0;
+  vec3 ink = vec3(0.0015, 0.0027, 0.004);
+
+  // above the horizon: only the glow is drawn, added over the hero's own background
+  if (d.y > -0.0004) {
+    float m = dot(d, uL);
+    vec3 c = sky(d) + vec3(1.0, 0.97, 0.92) * 3.0 * smoothstep(0.99993, 0.99996, m);
+    gl_FragColor = vec4(pow(tone(c), vec3(1.0 / 2.2)) + dither, 0.0);
+    return;
+  }
+
+  float t = -uEye.y / d.y;
+  vec3 p = uEye + d * t;
+  // how much sea one pixel covers there, so detail finer than that fades instead of fizzing
+  float fp = t * 2.0 * uTan / uRes.y / max(-d.y, 0.03);
+
+  // the swell: deep-water waves rolling in towards the viewer
+  vec2 g = vec2(0.0);
+  float h = 0.0, rough = 0.0;
+  for (int i = 0; i < NW; i++) {
+    float fi = float(i);
+    float k = 0.42 * pow(1.43, fi);
+    float ang = 1.5708 + 0.32 + (hash(vec2(fi, 3.1)) - 0.5) * (fi < 8.0 ? 1.2 : 4.4);
+    vec2 D = vec2(cos(ang), sin(ang));
+    float st = fi < 9.0 ? 0.038 : 0.03;
+    float a = st / k;
+    float th = k * dot(D, p.xz) - sqrt(9.8 * k) * uT * 0.85 + hash(vec2(fi, 7.7)) * 6.2832;
+    float fade = 1.0 - smoothstep(0.3, 1.2, k * fp);
+    h += a * sin(th) * fade;
+    g += a * k * cos(th) * D * fade;
+    rough += st * st * 0.5 * (1.0 - fade);
+  }
+
+  // the ripples from the visitor's hand
+  vec2 ruv = vec2((p.x - uRegion.x) / uRegion.z, (uRegion.y - p.z) / uRegion.w);
+  float inR = smoothstep(0.0, 0.06, ruv.x) * smoothstep(1.0, 0.94, ruv.x) * smoothstep(0.0, 0.03, ruv.y) * smoothstep(1.0, 0.88, ruv.y);
+  vec4 rp = texture2D(uRip, clamp(ruv, 0.0, 1.0));
+  vec2 rs = (rp.xy - 0.5) * 3.0 * inR;
+  float rh = (rp.z - 0.5) * 0.6 * inR;
+  float foam = rp.w * inR;
+  float rfade = 1.0 - smoothstep(uCell * 1.5, uCell * 6.0, fp);
+  g += vec2(rs.x, -rs.y) * mix(0.6, 1.0, rfade);
+  rough += dot(rs, rs) * 0.3 * (1.0 - rfade);
+
+  vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
+  vec3 v = -d;
+  float nv = dot(n, v);
+  if (nv < 0.03) { n = normalize(n + v * (0.03 - nv)); nv = 0.03; }
+  vec3 r = reflect(d, n);
+  r.y = abs(r.y);
+  float fr = 0.02 + 0.98 * pow(1.0 - nv, 5.0);
+
+  // below the surface: almost black water, lit blue where the swell and ripples rise
+  float back = pow(max(dot(d, uL), 0.0), 3.0);
+  float lift = max(0.0, h * 2.2 + rh * 9.0 + 0.12);
+  vec3 body = vec3(0.0004, 0.0032, 0.0085) + vec3(0.0, 0.05, 0.32) * lift * (0.06 + 0.22 * back);
+  vec3 col = mix(body, ink + sky(r), fr);
+
+  // the moon on the water: a sharp glint up close that spreads into a glitter path far out
+  vec3 H = normalize(v + uL);
+  float nh = max(dot(n, H), 0.001), nh2 = nh * nh;
+  float a2 = 2.0 * rough + 0.0004;
+  float Dm = exp((nh2 - 1.0) / (a2 * nh2)) / (3.14159 * a2 * nh2 * nh2);
+  float fh = 0.02 + 0.98 * pow(1.0 - max(dot(v, H), 0.0), 5.0);
+  vec3 spec = vec3(1.0, 0.96, 0.9) * 0.5 * fh * Dm / (4.0 * max(nv, 0.12)) * step(0.0, dot(n, uL));
+
+  // foam where a splash broke the surface
+  float fn = noise(p.xz * 9.0 + vec2(0.0, uT * 0.25)) * 0.6 + noise(p.xz * 23.0 - uT * 0.1) * 0.4;
+  float fm = smoothstep(1.05 - foam, 1.25 - foam, fn) * sqrt(foam);
+  col = mix(col, vec3(0.16, 0.2, 0.27) + vec3(0.08, 0.16, 0.45) * back, fm * 0.8);
+
+  // mist towards the horizon
+  float mist = 1.0 - exp(-t * 0.02);
+  col = mix(col, ink + sky(normalize(vec3(d.x, 0.0, d.z))), mist * 0.92);
+  col += spec * (1.0 - mist * 0.55);
+
+  // keep the water quieter behind the words
+  float words = uNarrow > 0.5
+    ? 1.0 - 0.45 * (1.0 - smoothstep(0.12, 0.42, uv.y))
+    : 1.0 - 0.5 * (1.0 - smoothstep(0.28, 0.6, uv.x)) * (1.0 - smoothstep(0.25, 0.55, uv.y));
+  gl_FragColor = vec4((pow(tone(col), vec3(1.0 / 2.2)) + dither) * words, words);
+}`;
+
+  const buildWater = function (canvas) {
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+    if (!gl) { canvas.hidden = true; return null; }
+    const small = narrow.matches;
+    const shader = function (type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    };
+    const vs = shader(gl.VERTEX_SHADER, WATER_VERTEX);
+    const fs = shader(gl.FRAGMENT_SHADER, '#define NW ' + (small ? 11 : 15) + '\n' + WATER_FRAGMENT);
+    const program = gl.createProgram();
+    if (vs && fs) { gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program); }
+    if (!vs || !fs || !gl.getProgramParameter(program, gl.LINK_STATUS)) { canvas.hidden = true; return null; }
+    gl.useProgram(program);
+    canvas.addEventListener('webglcontextlost', function () { canvas.hidden = true; });
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const aP = gl.getAttribLocation(program, 'aP');
+    gl.enableVertexAttribArray(aP);
+    gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+    const u = name => gl.getUniformLocation(program, name);
+    const loc = { res: u('uRes'), fwd: u('uFwd'), up: u('uUp'), t: u('uT'), aspect: u('uAspect') };
+
+    // the camera: a little above the water, looking out to a horizon in the upper half
+    const eye = [0, small ? 2.5 : 2.3, 0];
+    const TAN = Math.tan((small ? 58 : 44) * Math.PI / 360);
+    const PITCH = Math.atan((small ? 0.17 : 0.24) * TAN);
+    const L = small ? [0.04, 0.075, -1] : [0.22, 0.06, -1];
+    const ll = Math.hypot(...L);
+    gl.uniform3fv(u('uEye'), eye);
+    gl.uniform3f(u('uRight'), 1, 0, 0);
+    gl.uniform3f(u('uL'), L[0] / ll, L[1] / ll, L[2] / ll);
+    gl.uniform1f(u('uTan'), TAN);
+    gl.uniform1f(u('uNarrow'), small ? 1 : 0);
+    let fwd = [0, 0, -1], up = [0, 1, 0];
+    const aim = function (pitch) {
+      fwd = [0, -Math.sin(pitch), -Math.cos(pitch)];
+      up = [0, Math.cos(pitch), -Math.sin(pitch)];
+    };
+
+    // ---------- the ripples: a wave simulation on a grid of the nearer water ----------
+    const GX = small ? 128 : 256, GZ = 256, CELL = small ? 0.074 : 0.09;
+    const X0 = -GX * CELL / 2 + (small ? 0 : 1.2), ZN = -2.3;
+    gl.uniform4f(u('uRegion'), X0, ZN, GX * CELL, GZ * CELL);
+    gl.uniform1f(u('uCell'), CELL);
+    const N = GX * GZ;
+    const hh = new Float32Array(N), vv = new Float32Array(N), foam = new Float32Array(N), damp = new Float32Array(N);
+    const px = new Uint8Array(N * 4);
+    const STEP = 1 / 60, C2 = 2.1 * 2.1 / (CELL * CELL);
+    for (let r = 0; r < GZ; r++) for (let c = 0; c < GX; c++) {
+      // the outer band soaks up waves so nothing bounces back off the edge
+      const e = Math.min(c, GX - 1 - c, r, GZ - 1 - r), s = Math.max(0, 1 - e / 18);
+      damp[r * GX + c] = (1 - 0.55 * STEP) * (1 - 0.14 * s * s);
+    }
+    for (let i = 0; i < N; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 128; }
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GX, GZ, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.uniform1i(u('uRip'), 0);
+
+    const step = function () {
+      for (let r = 1; r < GZ - 1; r++) {
+        const o = r * GX;
+        for (let i = o + 1, end = o + GX - 1; i < end; i++) {
+          const lap = hh[i - 1] + hh[i + 1] + hh[i - GX] + hh[i + GX] - 4 * hh[i];
+          vv[i] = (vv[i] + C2 * lap * STEP) * damp[i];
+        }
+      }
+      for (let i = 0; i < N; i++) hh[i] += vv[i] * STEP;
+    };
+    // add a soft round bump to the height (or the speed) of the water around x, z
+    const stamp = function (field, x, z, amount, rad, froth) {
+      const gc = (x - X0) / CELL, gr = (ZN - z) / CELL, R = Math.ceil(rad * 2.6 / CELL), r2 = rad * rad;
+      for (let r = Math.max(1, Math.floor(gr - R)); r <= Math.min(GZ - 2, Math.ceil(gr + R)); r++) {
+        for (let c = Math.max(1, Math.floor(gc - R)); c <= Math.min(GX - 2, Math.ceil(gc + R)); c++) {
+          const dx = (c - gc) * CELL, dz = (r - gr) * CELL, w = Math.exp(-(dx * dx + dz * dz) / r2);
+          if (w < 0.004) continue;
+          const i = r * GX + c;
+          field[i] += amount * w;
+          if (froth) foam[i] = Math.min(1, foam[i] + froth * w);
+        }
+      }
+    };
+    const pack = function (fdt) {
+      const kf = Math.exp(-fdt * 0.55), inv = 1 / (2 * CELL);
+      for (let r = 0; r < GZ; r++) for (let c = 0; c < GX; c++) {
+        const i = r * GX + c, j = i * 4;
+        let du = 0, dv = 0;
+        if (c > 0 && c < GX - 1 && r > 0 && r < GZ - 1) { du = (hh[i + 1] - hh[i - 1]) * inv; dv = (hh[i + GX] - hh[i - GX]) * inv; }
+        px[j] = Math.max(0, Math.min(255, 128 + du * 85));
+        px[j + 1] = Math.max(0, Math.min(255, 128 + dv * 85));
+        px[j + 2] = Math.max(0, Math.min(255, 128 + hh[i] * 425));
+        foam[i] *= kf;
+        px[j + 3] = foam[i] * 255;
+      }
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GX, GZ, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    };
+
+    // ---------- the pointer ----------
+    const hero = canvas.closest('.hero') || canvas;
+    const ptr = { on: false, x: 0, y: 0, down: 0, dx: 0, dy: 0, tap: null, off: 0 };
+    const toNdc = function (e) {
+      const r = canvas.getBoundingClientRect();
+      return [((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1)];
+    };
+    const isControl = e => e.target && e.target.closest && e.target.closest('a, button, input, textarea, select, label, summary');
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' && !ptr.down) return;
+      if (reduced && e.pointerType === 'mouse') return;
+      const n = toNdc(e);
+      ptr.x = n[0]; ptr.y = n[1]; ptr.on = true;
+    });
+    hero.addEventListener('pointerleave', function () { ptr.on = false; });
+    hero.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || isControl(e)) return;
+      const n = toNdc(e);
+      ptr.down = performance.now(); ptr.dx = e.clientX; ptr.dy = e.clientY;
+      ptr.x = n[0]; ptr.y = n[1]; ptr.on = !reduced;
+    });
+    const release = function (e) {
+      if (!ptr.down) return;
+      // a quick press that barely moved is a tap: it drops into the water like a stone
+      if (e.type === 'pointerup' && performance.now() - ptr.down < 320 && Math.hypot(e.clientX - ptr.dx, e.clientY - ptr.dy) < 12) {
+        ptr.tap = toNdc(e);
+        hero.classList.add('is-apart');
+      }
+      ptr.down = 0;
+      if (e.pointerType !== 'mouse') ptr.on = false;
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    let aspect = 1;
+    // where a point on the screen meets the water, or null above the horizon
+    const onWater = function (ndc) {
+      const d = [0, 0, 0];
+      for (let a = 0; a < 3; a++) d[a] = fwd[a] + (a === 0 ? ndc[0] * TAN * aspect : 0) + up[a] * ndc[1] * TAN;
+      if (d[1] > -0.02) return null;
+      const t = -eye[1] / d[1];
+      const x = eye[0] + d[0] * t, z = eye[2] + d[2] * t;
+      if (x < X0 + 0.5 || x > X0 + GX * CELL - 0.5 || z > ZN - 0.3 || z < ZN - GZ * CELL * 0.8) return null;
+      return [x, z];
+    };
+
+    const start = performance.now();
+    let quality = 1, slow = 0, last = 0, simT = 0, acc = 0, apart = 0, quiet = 0, prev = null, nextDrop = 2.2;
+    return function (now, visible) {
+      if (last && now - start > 2000) slow = now - last > 24 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 20 && quality > 0.5) { quality = Math.max(0.5, quality * 0.75); slow = 0; }
+      const dt = last ? Math.min((now - last) / 1000, 1 / 20) : 1 / 60;
+      last = visible ? now : 0;
+      const cw = canvas.clientWidth, ch = canvas.clientHeight;
+      const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((small ? 0.8e6 : 1.5e6) / (cw * ch || 1))) * quality;
+      const w = Math.round(cw * scale), h = Math.round(ch * scale);
+      if (!w || !h) return;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+      aspect = w / h;
+      const hr = hero.getBoundingClientRect();
+      const lift = Math.min(1, Math.max(0, -hr.top / (hr.height || 1)));
+      // scrolling away tips the view down towards the water
+      aim(PITCH + lift * 0.3);
+
+      simT += dt * (reduced ? 0.25 : 1);
+      let busy = false;
+      if (ptr.tap) {
+        const p = onWater(ptr.tap);
+        if (p) {
+          stamp(hh, p[0], p[1], -(reduced ? 0.15 : small ? 0.26 : 0.32), small ? 0.18 : 0.22, 0);
+          stamp(foam, p[0], p[1], 0, small ? 0.26 : 0.32, 0.95);
+          busy = true;
+        }
+        ptr.tap = null;
+      }
+      // a hand moving over the water drags a wake behind it
+      const here = ptr.on ? onWater([ptr.x, ptr.y]) : null;
+      if (here && prev) {
+        const dx = here[0] - prev[0], dz = here[1] - prev[1], dist = Math.hypot(dx, dz);
+        if (dist > 0.004 && dist < 3) {
+          const speed = Math.min(1, dist / dt / 4.5), n = Math.ceil(dist / 0.07);
+          for (let k = 1; k <= n; k++) stamp(vv, prev[0] + dx * k / n, prev[1] + dz * k / n, -1.6 * speed / Math.sqrt(n), small ? 0.11 : 0.13, 0.06 * speed);
+          busy = true;
+        }
+      }
+      prev = here;
+      ptr.off = ptr.on ? 0 : ptr.off + dt;
+      // when no one is touching it, now and then a drop lands somewhere near the middle
+      if (!reduced && ptr.off > 1.5 && (nextDrop -= dt) <= 0) {
+        const x = small ? (Math.random() - 0.5) * 2.4 : 0.5 + Math.random() * 4.5, z = -(small ? 4.5 : 5) - Math.random() * (small ? 4 : 6);
+        stamp(hh, x, z, -0.1, 0.15, 0.25);
+        nextDrop = 1.8 + Math.random() * 2.2;
+        busy = true;
+      }
+      quiet = busy ? 0 : quiet + dt;
+      // the simulation rests once everything has died away, and wakes on the next touch
+      if (quiet < 9) {
+        acc += dt * (reduced ? 0.5 : 1);
+        let n = 0;
+        while (acc >= STEP && n < 3) { step(); acc -= STEP; n++; }
+        if (n === 3) acc = 0;
+        pack(dt);
+      }
+      if (hero.classList.contains('is-apart') && (apart += dt) > 1.6) { hero.classList.remove('is-apart'); apart = 0; }
+
+      gl.uniform2f(loc.res, w, h);
+      gl.uniform3fv(loc.fwd, fwd);
+      gl.uniform3fv(loc.up, up);
+      gl.uniform1f(loc.t, simT);
+      gl.uniform1f(loc.aspect, aspect);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      canvas.classList.add('is-drawn');
+    };
+  };
+
+  // The water is the hero. ?hero=prisms on the address brings back the prism sea and ?hero=pile
+  // the prism pile, so the earlier directions can still be compared.
+  const mode = typeof location !== 'undefined' ? (location.search.match(/[?&]hero=(pile|prisms)\b/) || [])[1] : '';
+  const build = mode === 'pile' ? buildPile : mode === 'prisms' ? buildField : buildWater;
+  if (mode) {
     const fine = document.querySelector('.hero-hold .h-fine'), touch = document.querySelector('.hero-hold .h-touch');
-    if (fine) fine.innerHTML = 'Move to push them<br>Click to scatter';
-    if (touch) touch.innerHTML = 'Tap the prisms<br>to scatter them';
+    if (fine) fine.innerHTML = mode === 'pile' ? 'Move to push them<br>Click to scatter' : 'Move to raise them<br>Click to send a wave';
+    if (touch) touch.innerHTML = mode === 'pile' ? 'Tap the prisms<br>to scatter them' : 'Tap the prisms<br>to send a wave';
   }
 
   canvases.forEach(function (canvas, i) {

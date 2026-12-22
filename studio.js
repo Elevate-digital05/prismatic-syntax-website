@@ -1,5 +1,5 @@
-/* The entry pages' trailing cursor ring (studio.css), on mouse screens only and not for
-   reduced motion. One fixed element moved by transform, and only while it is catching up,
+/* The trailing cursor ring over the entry pages' hero (studio.css), where pressing pulls the
+   light apart, on mouse screens only and not for reduced motion. One fixed element moved by translate, and only while it is catching up,
    so it costs nothing at rest.
    Dec 17, 2026, for Windows: gaming mice and many Windows laptops send pointer events up to
    1000 times a second, so the events now only note where the pointer is and everything else
@@ -11,11 +11,13 @@
 (function () {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const hero = document.querySelector('.hero:has(.prism-canvas)');
+  if (!hero) return;
   const ring = document.createElement('div');
   ring.className = 'cursor is-out';
   ring.setAttribute('aria-hidden', 'true');
   document.body.appendChild(ring);
-  let x = 0, y = 0, cx = 0, cy = 0, frame = 0, first = true, last = 0, target = null, out = true, link = false;
+  let x = 0, y = 0, cx = 0, cy = 0, frame = 0, first = true, last = 0, target = null, out = true;
   const setOut = function (v) { if (out !== v) { out = v; ring.classList.toggle('is-out', v); } };
   const step = function (now) {
     frame = 0;
@@ -25,10 +27,11 @@
     cx += (x - cx) * k;
     cy += (y - cy) * k;
     const d = window.devicePixelRatio || 1;
-    ring.style.transform = 'translate3d(' + Math.round(cx * d) / d + 'px,' + Math.round(cy * d) / d + 'px,0)';
+    // translate, not transform: the scale in studio.css multiplies a transform's distance too,
+    // which threw the ring across the screen whenever it grew
+    ring.style.translate = Math.round(cx * d) / d + 'px ' + Math.round(cy * d) / d + 'px';
     if (target) {
-      const l = !!target.closest('a, button, summary, label, input, textarea, select');
-      if (l !== link) { link = l; ring.classList.toggle('is-link', l); }
+      setOut(!hero.contains(target) || !!target.closest('a, button'));
       target = null;
     }
     if (Math.abs(x - cx) + Math.abs(y - cy) > 0.3) frame = requestAnimationFrame(step);
@@ -39,7 +42,6 @@
     x = e.clientX; y = e.clientY;
     target = e.target && e.target.closest ? e.target : null;
     if (first) { cx = x; cy = y; first = false; }
-    setOut(false);
     if (!frame) frame = requestAnimationFrame(step);
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', function () { setOut(true); });

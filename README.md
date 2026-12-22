@@ -180,19 +180,30 @@ starts calling another host, add it there too.
 
 ## Motion
 
-Slow and heavy, after dobre.agency, with nothing sliding in:
+One signature moment and quiet support for it. Nothing slides in, nothing loops except
+the prism, and the prism only draws while it is on screen.
 
-- **Headings** (`.sec-h` and the CTA banners on the entry pages, `h2` on the service pages): split into
-  letters by `home.js`, each sharpening out of a blur as the heading comes into view.
-  The heading keeps its words as its `aria-label`.
-- **Page transitions** (`theme.css`): cross-document view transitions. The next page
-  opens out of a slanted slit at the angle of the logo's shards (`--slant`). Firefox
-  just navigates; reduced motion gets a crossfade.
-- **Splash** (`home.css`, plus the script in each entry page's `<head>`): every load
-  of an entry page, refreshes included, shows the name, then the ink parts along the same slant.
-  Never for reduced motion. `--intro` holds the hero entrance back until it parts.
+- **The light switches on** (`prism.js` with `studio.css`): on the first sight of an entry
+  page the beam crosses above the headline and uncovers it, meets the glass, the spectrum
+  opens, and the four discipline rules draw in band order. About 1.5s, once: `home.js`
+  marks the hero `.entered`, so coming back to Home does not replay it. The service pages
+  play the same order in CSS. Change a time in one file and the other has to follow.
+- **Headings** (every `h2` on the entry and service pages): split into letters by
+  `home.js`, each arriving as the heading sharpens out of a blur. The heading keeps its
+  words as its `aria-label`.
+- **Lists that mean something**: the discipline cards draw their band, and one light runs
+  through the four process steps, because they happen in turn.
+- **Pages and views** (`theme.css`): the next page, or the next view of an entry page,
+  opens out of a slit at the angle of the logo's shards (`--slant`), while the nav holds
+  still. A link to a place already on the page glides to it. A browser without view
+  transitions changes at once.
+- **The phone menu** drops along the same slant; closing is quicker than opening.
+- **FAQ answers** ease open through `::details-content`; elsewhere they open at once.
+- **Feedback**: buttons press in, arrows nudge, and hover styles apply only where there is
+  a real pointer, so a tap never leaves one stuck.
 
-Easing tokens are in `theme.css`: `--ease-slow` and `--ease-soft`.
+Reduced motion keeps the fades and colour changes and drops everything that travels.
+Easing tokens are in `theme.css`: `--ease`, `--ease-slow` and `--ease-soft`.
 
 ## Payments
 

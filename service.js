@@ -1,6 +1,6 @@
 /* The service pages' menu, nav background and phone call to action (studio.css, service.css).
    The heading reveal, the nav's tone, back to top and the consent notice come from /home.js,
-   and the cursor ring from /studio.js, as on the entry pages. */
+   as on the entry pages. */
 (function () {
   const menu = document.getElementById('mobileMenu');
   const burger = document.querySelector('.hamburger');

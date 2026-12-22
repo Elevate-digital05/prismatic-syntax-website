@@ -508,7 +508,6 @@ ${all.map(s => `          <li><a href="${R.path(s.slug)}">${esc(s.nav)}</a></li>
 ${R.floatCta(svc)}
 <script src="/home.js" defer></script>
 <script src="/service.js" defer></script>
-<script src="/studio.js" defer></script>
 </body>
 </html>
 `;

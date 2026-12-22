@@ -195,14 +195,15 @@ body:has(.mobile-menu.open) .consent { display:none; }
    pages part along a cut at the slant of the logo's shards (about 15.6deg off upright,
    which is --slant either side of centre over a screen height) instead of sliding.
    It lives here because every page links this file, and a page transition only runs
-   when both pages opt in. */
+   when both pages opt in. The five views of an entry page part the same way, by
+   document.startViewTransition in each page's showPage(). */
 :root { --ease-slow:cubic-bezier(.5,0,0,1); --ease-soft:cubic-bezier(.23,1,.32,1); --slant:14vh; }
 
 /* Page transitions: the next page opens out of a slanted slit over the last one, which
    blurs and dims under it. Browsers without cross-document view transitions (Firefox,
    older Safari) just navigate. Reduced motion gets the browser's plain crossfade. */
 @view-transition { navigation:auto; }
-::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode:normal; animation-duration:.4s; animation-timing-function:var(--ease-soft); animation-fill-mode:both; }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode:normal; animation-duration:.48s; animation-timing-function:cubic-bezier(.4,0,.1,1); animation-fill-mode:both; }
 ::view-transition-old(root) { animation-name:vt-dim; }
 ::view-transition-new(root) { animation-name:vt-part; }
 @keyframes vt-dim { to { filter:brightness(.6); } }
@@ -210,6 +211,10 @@ body:has(.mobile-menu.open) .consent { display:none; }
   from { clip-path:polygon(calc(50% + var(--slant)) 0, calc(50% + var(--slant)) 0, calc(50% - var(--slant)) 100%, calc(50% - var(--slant)) 100%); }
   to { clip-path:polygon(0 0, calc(100% + 2 * var(--slant)) 0, 100% 100%, calc(0% - 2 * var(--slant)) 100%); }
 }
+::view-transition-group(nav) { animation-duration:.3s; }
+/* a click during the cut still lands on the page under it */
+::view-transition { pointer-events:none; }
+.consent.is-leaving { opacity:0; transition:opacity .15s; }
 @media (prefers-reduced-motion:reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation:revert; mix-blend-mode:revert; } }
 
 /* Headings sharpen out of a blur a letter at a time the first time they come into view.

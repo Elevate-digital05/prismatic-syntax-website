@@ -27,7 +27,7 @@
     root.classList.add('is-loaded');
     // entrance done: mark it, so a hidden-then-shown home view does not replay it
     const hero = document.querySelector('.hero');
-    if (hero) setTimeout(function () { hero.classList.add('entered'); }, intro + 900);
+    if (hero) setTimeout(function () { hero.classList.add('entered'); }, intro + 2200);
   };
   // wait for the display face so the headline does not reflow mid-reveal, capped so slow fonts never block
   Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 800); })])
@@ -46,7 +46,9 @@
     });
     area.addEventListener('pointerleave', function () { target.style.translate = ''; });
   };
-  parallax(document.querySelector('.hero'), document.querySelector('.hero-media'));
+  // the entry pages' prism already turns with the pointer (prism.js); shifting its canvas as
+  // well moved the beam twice
+  if (!document.querySelector('.prism-canvas')) parallax(document.querySelector('.hero'), document.querySelector('.hero-media'));
 })();
 
 /* Section headings sharpen out of a blur a letter at a time, the first time they come
@@ -63,7 +65,7 @@
       io.unobserve(e.target);
     });
   }, { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('.sec-h, .cta-inner > h2, #main h2').forEach(function (h) {
+  document.querySelectorAll('.sec-h, .cta-inner > h2, #main h2, #main-content h2').forEach(function (h) {
     if (h.querySelector('a, button, input, select, textarea')) return;
     if (h.getClientRects().length && h.getBoundingClientRect().top < innerHeight) return;
     h.setAttribute('aria-label', h.textContent.trim().replace(/\s+/g, ' '));
@@ -92,6 +94,35 @@
     });
     h.classList.add('is-split');
     io.observe(h);
+  });
+  /* The rules over the disciplines and the light through the four steps (studio.css) wait
+     for the same moment. Armed only from below the screen, so nothing on show ever blinks out. */
+  const lists = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      lists.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -22% 0px' });
+  document.querySelectorAll('.disc, .steps').forEach(function (l) {
+    if (l.getClientRects().length && l.getBoundingClientRect().top < innerHeight) return;
+    l.classList.add('is-armed');
+    lists.observe(l);
+  });
+})();
+
+/* A link to a place on the same page glides there. The browser still does the navigating,
+   so focus and history behave as usual; it is only told to scroll smoothly for this one.
+   The router on / handles its own (e.defaultPrevented). */
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const root = document.documentElement;
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest('a[href^="#"]:not(.skip-link)');
+    const el = a && !e.defaultPrevented && document.getElementById(a.getAttribute('href').slice(1));
+    if (!el || !el.getClientRects().length) return;
+    root.style.scrollBehavior = 'smooth';
+    setTimeout(function () { root.style.scrollBehavior = ''; }, 100);
   });
 })();
 
@@ -311,7 +342,8 @@
       const btn = e.target.closest('[data-choice]');
       if (!btn) return;
       save(btn.dataset.choice);
-      box.remove();
+      box.classList.add('is-leaving');
+      setTimeout(function () { box.remove(); }, 160);
       if (btn.dataset.choice === 'granted') load();
     });
     document.body.append(box);

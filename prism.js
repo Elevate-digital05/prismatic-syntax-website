@@ -9,6 +9,9 @@
    end, so the colours mix to white where the bands overlap at the exit, as they do.
    The 16 fall into four bands, one for each discipline linked under the headline
    (.hero-spec): pointing at a link, or tabbing to it, lights its band and dims the rest.
+   The first time it is seen the light switches on: the beam crosses from the left edge, meets
+   the glass, and only then does the spectrum open (uOn, timed in ignite below; the headline
+   and the coloured rules in studio.css keep time with it). It plays once a visit to the page.
    Press and hold in the hero to pull the four apart (studio.css has the hint and the ring).
    CSS decides where the glass stands: it fills .hero-stage, an empty box that never
    overlaps the words, so the light stays clear of them at every width.
@@ -40,6 +43,8 @@ uniform float uRot;
 uniform vec2 uE;
 uniform vec2 uIn;
 uniform float uSpread;
+uniform vec3 uOn;
+uniform float uReach;
 uniform vec4 uBand[16];
 uniform vec3 uCol[16];
 uniform vec3 uBlue;
@@ -91,11 +96,18 @@ void main() {
 
   // the white beam, from the left edge to the first face, with dust drifting in it
   vec2 bi = ray(p, uE, -uIn);
+  // how far the head of the beam still is from the glass; everything behind it is lit
+  float lead = uReach * (1.0 - uOn.x) - 0.06 * uOn.x;
+  float lit0 = mix(smoothstep(lead - 0.03, lead + 0.03, bi.y), 1.0, smoothstep(0.85, 1.0, uOn.x));
   float dust = 0.6 + 0.8 * noise(vec2(bi.y * 9.0 + uTime * 0.25, bi.x * 70.0));
-  col += vec3(1.0) * (1.3 * exp(-sq(bi.x / w0)) + 0.10 * dust * exp(-bi.x / (w0 * 5.0)) + 0.006 * exp(-bi.x * 4.0)) * outside;
+  col += vec3(1.0) * (1.3 * exp(-sq(bi.x / w0)) + 0.10 * dust * exp(-bi.x / (w0 * 5.0)) ) * outside * lit0;
+  // the haze gathers well behind the head, so it never shows an edge
+  col += vec3(1.0) * 0.006 * exp(-bi.x * 4.0) * outside * mix(smoothstep(lead, lead + 1.3, bi.y), 1.0, uOn.x * uOn.x);
+  col += vec3(0.8, 0.9, 1.0) * exp(-(sq(bi.y - lead) + sq(bi.x * 3.0)) / 0.004) * 0.9 * outside * (1.0 - smoothstep(0.92, 1.0, uOn.x)) * step(0.001, uOn.x);
 
   // the 16 wavelengths: inside the glass from the entry point to the far face, then out
   vec3 fan = vec3(0.0), inner = vec3(0.0);
+  float far = uOn.z >= 1.0 ? 99.0 : uOn.z * 3.6;
   for (int i = 0; i < 16; i++) {
     vec4 b = uBand[i];
     if (dot(b.zw, b.zw) < 0.5) continue;
@@ -105,21 +117,22 @@ void main() {
     // the light spreads, so it dims, but the eye forgives it: brighten by part of the spread
     float gain = pow(min(1.0 + along * uSpread * 15.0 / w0, 16.0), 0.85) / 16.0;
     float g = exp(-sq(o.x / w)) * step(0.0, o.y) + 0.025 * exp(-o.x / (w * 2.5));
+    g *= 1.0 - smoothstep(far * 0.7, far + 0.001, along);
     fan += uCol[i] * g * gain / (1.0 + along * 0.12);
     float si = sdSeg(p, uE, b.xy);
     inner += uCol[i] * (0.9 * exp(-sq(si / w0)) + 0.1 * exp(-si / (w0 * 4.0)));
   }
   col += fan * outside * (1.0 + 0.35 * uSplit);
-  col += inner * (0.7 / 16.0) * inside;
+  col += inner * (0.7 / 16.0) * inside * uOn.y;
 
   // the glass: the mark's four facets, two of them blue as in the logo, a thin rim lit from
   // the beam's side, the creases between the facets, and a glint on each corner
   float blueFacet = step(side(uV[0], q), 0.0) * step(0.0, side(uV[1], q)) + step(side(uV[2], q), 0.0) * step(0.0, side(uV[3], q));
   float shade = 0.6 + 0.4 * q.y / uH;
-  col += mix(vec3(0.020, 0.022, 0.028), uBlue * 0.26, clamp(blueFacet, 0.0, 1.0)) * inside * shade;
+  col += mix(vec3(0.020, 0.022, 0.028), uBlue * 0.26, clamp(blueFacet, 0.0, 1.0)) * inside * shade * (0.45 + 0.55 * uOn.y);
   float rim = exp(-abs(d) / (1.4 * px + 0.0015));
   float lit = 0.35 + 0.65 * max(0.0, dot(normalize(q + vec2(0.0, 1e-4)), vec2(-0.6, 0.8)));
-  col += mix(uSky, vec3(1.0), 0.65) * rim * 0.5 * lit;
+  col += mix(uSky, vec3(1.0), 0.65) * rim * 0.5 * lit * (0.4 + 0.6 * uOn.y);
   float crease = min(sdSeg(q, uV[0], uV[2]), sdSeg(q, uV[1], uV[3]));
   col += vec3(0.7, 0.8, 1.0) * exp(-crease / (1.4 * px + 0.001)) * 0.10 * inside;
   float glint = 0.0;
@@ -127,9 +140,9 @@ void main() {
   col += vec3(0.85, 0.92, 1.0) * glint * 0.4;
 
   // a soft glow where the light enters and leaves the glass, and a blue haze around it
-  col += vec3(1.0) * 0.5 * exp(-dot(p - uE, p - uE) / sq(w0 * 3.5));
+  col += vec3(1.0) * 0.5 * exp(-dot(p - uE, p - uE) / sq(w0 * 3.5)) * uOn.y;
   vec2 xm = uBand[8].xy;
-  col += vec3(1.0) * 0.35 * exp(-dot(p - xm, p - xm) / sq(w0 * 4.0)) * step(0.5, dot(uBand[8].zw, uBand[8].zw));
+  col += vec3(1.0) * 0.35 * exp(-dot(p - xm, p - xm) / sq(w0 * 4.0)) * step(0.5, dot(uBand[8].zw, uBand[8].zw)) * uOn.y;
   col += uBlue * 0.012 * exp(-dot(q, q) / sq(uH * 1.1));
 
   col = 1.0 - exp(-col * 1.15);
@@ -261,7 +274,7 @@ void main() {
     const u = name => gl.getUniformLocation(program, name);
     const loc = {
       res: u('uRes'), time: u('uTime'), split: u('uSplit'), px: u('uPx'), c: u('uC'), h: u('uH'), v: u('uV'), rot: u('uRot'), col: u('uCol'),
-      e: u('uE'), dIn: u('uIn'), spread: u('uSpread'), band: u('uBand')
+      e: u('uE'), dIn: u('uIn'), spread: u('uSpread'), on: u('uOn'), reach: u('uReach'), band: u('uBand')
     };
     gl.uniform3fv(u('uBlue'), BLUE);
     gl.uniform3fv(u('uSky'), SKY);
@@ -323,6 +336,18 @@ void main() {
 
     // ponytail: quality only ever steps down; a GPU that struggled once keeps the lighter load
     let quality = 1, slow = 0, last = 0, prev = 0;
+
+    // The light switching on, in seconds from the first frame anyone could see: the beam
+    // crosses, the glass takes it, the spectrum opens. Reduced motion starts fully lit.
+    let lit = 0;
+    const span = function (t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); };
+    const ignite = function (now) {
+      if (reduced) return [1, 1, 1];
+      if (!lit) lit = now;
+      const t = (now - lit) / 1000;
+      const beam = span(t, 0.05, 0.6), fan = span(t, 0.6, 1.5);
+      return [1 - Math.pow(1 - beam, 1.6), span(t, 0.55, 0.72), fan < 1 ? 1 - Math.pow(1 - fan, 4) : 1];
+    };
     return function (now, visible) {
       // frames slower than ~40fps, once the page has finished loading, count against the GPU
       if (last && now - start > 2000) slow = now - last > 24 ? slow + 1 : Math.max(0, slow - 1);
@@ -390,6 +415,8 @@ void main() {
       gl.uniform2f(loc.e, light.E[0], light.E[1]);
       gl.uniform2f(loc.dIn, light.din[0], light.din[1]);
       gl.uniform1f(loc.spread, light.spread);
+      gl.uniform3fv(loc.on, ignite(now));
+      gl.uniform1f(loc.reach, light.E[0] + cw / 2 / unit);
       gl.uniform4fv(loc.band, light.bands);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       canvas.classList.add('is-drawn');

@@ -547,16 +547,30 @@
      No decodeURIComponent: a malformed escape in a shared link would throw here. */
   const PAGE_IDS = ['home', 'services', 'packages', 'blog', 'contact'];
   const links = [...document.querySelectorAll('.nav-links > li > a')];
-  const showPage = function (id, anchor) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // glide: a click. A place in the view already open scrolls to it; another view parts open
+  // the way pages do (theme.css). Back, forward and a first load change at once.
+  const showPage = function (id, anchor, glide) {
+    if (glide && document.getElementById('page-' + id).classList.contains('active')) {
+      const how = calm ? 'auto' : 'smooth';
+      if (anchor) document.getElementById(anchor).scrollIntoView({ behavior: how, block: 'start' });
+      else scrollTo({ top: 0, behavior: how });
+      return;
+    }
+    if (glide && document.startViewTransition) { document.startViewTransition(function () { swap(id, anchor); }); return; }
+    swap(id, anchor);
+  };
+  const swap = function (id, anchor) {
     PAGE_IDS.forEach(function (p) { document.getElementById('page-' + p).classList.toggle('active', p === id); });
     links.forEach(function (a) {
       const on = a.getAttribute('href') === '#' + id;
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    // the bar takes the new view's tone before the picture is taken; home.js can only look once the cut has finished
+    document.querySelector('nav').classList.toggle('on-light', id !== 'home' && id !== 'contact');
     scrollTo({ top: 0, behavior: 'auto' });
-    // a frame later, or the measurement reads the layout from before the swap
-    if (anchor) requestAnimationFrame(function () { document.getElementById(anchor).scrollIntoView({ behavior: 'auto', block: 'start' }); });
+    if (anchor) document.getElementById(anchor).scrollIntoView({ behavior: 'auto', block: 'start' });
   };
   // [view, anchor] for a hash, or null when it names nothing in a view (the skip link)
   const resolve = function (hash) {
@@ -575,7 +589,7 @@
     if (!r) return;
     e.preventDefault();
     history.pushState(null, '', href === '/' || href === '#home' ? '/' : href);
-    showPage(r[0], r[1]);
+    showPage(r[0], r[1], true);
   });
   addEventListener('popstate', route);
   if (location.hash) route();

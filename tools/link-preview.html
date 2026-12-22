@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- The picture a shared link shows (og-prismatic-syntax.jpg, og-south-africa.jpg). Not deployed.
+     Run node dev-server.mjs, open /tools/link-preview (add ?za for the South African one) in a
+     1200 x 630 window, wait two seconds for the light, and save a screenshot as a JPEG at
+     quality 88. Give a changed picture a new file name: WhatsApp and Facebook remember the old. -->
+<html lang="en"><head><meta charset="UTF-8"><title>Link preview</title>
+<link rel="stylesheet" href="/theme.css">
+<style>
+* { margin:0; box-sizing:border-box; }
+.hero { position:relative; width:1200px; height:630px; overflow:hidden; color:var(--surface); background:radial-gradient(90% 90% at 78% 40%, color-mix(in srgb, var(--blue) 15%, var(--ink)) 0%, var(--ink) 66%); }
+.hero-media { position:absolute; inset:-32px; } .prism-canvas { width:100%; height:100%; }
+.hero-stage { position:absolute; left:745px; top:70px; width:330px; height:440px; }
+.logo { position:absolute; left:64px; top:48px; width:250px; }
+h1 { position:absolute; left:64px; top:248px; width:660px; font:500 78px/.96 var(--f-display); letter-spacing:-.05em; } h1 span { color:var(--blue-light); }
+p { position:absolute; left:66px; bottom:52px; font:500 26px/1 var(--f-display); letter-spacing:-.01em; color:var(--grey-dark); }
+</style></head><body>
+<div class="hero"><div class="hero-media"><canvas class="prism-canvas"></canvas></div><div class="hero-stage"></div>
+<img class="logo" src="/brand/logo-on-dark.svg" alt=""><h1>See your new homepage <span>before you pay a cent.</span></h1><p>Brand, web, content and video</p></div>
+<script>if (location.search === '?za') document.querySelector('p').textContent = 'Cape Town creative agency · Websites from R8,500';</script>
+<script src="/prism.js" defer></script></body></html>

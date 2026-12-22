@@ -110,8 +110,8 @@ const ZA = {
   vat: ' ' + VAT_NOTE,
   htmlLang: 'en',
   locale: 'en_ZA',
-  ogImage: 'og-image-south-africa-1200x630.png',
-  ogAlt: 'Prismatic Syntax - Web Design South Africa',
+  ogImage: 'og-south-africa.jpg',
+  ogAlt: 'Prismatic Syntax: see your new homepage before you pay a cent',
   head: svc => `<meta name="keywords" content="${attr(svc.keywords)}">
 <meta name="author" content="Prismatic Syntax">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -156,8 +156,8 @@ const INTL_R = {
   vat: '',
   htmlLang: 'en-GB',
   locale: 'en_GB',
-  ogImage: 'og-image-1200x630.png',
-  ogAlt: 'Prismatic Syntax: custom websites, built by hand, yours to keep',
+  ogImage: 'og-prismatic-syntax.jpg',
+  ogAlt: 'Prismatic Syntax: see your new homepage before you pay a cent',
   head: () => `<meta name="author" content="Prismatic Syntax">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">`,
   provider: { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'Prismatic Syntax' },
@@ -802,9 +802,9 @@ const mobServices = SERVICES.map(s =>
 // Bumped by hand when the service copy actually changes. Deliberately not
 // new Date(): a lastmod that moves on every build tells crawlers the page
 // changed when it did not, and they stop believing the field.
-const SERVICES_LASTMOD = '2026-08-16';
+const SERVICES_LASTMOD = '2026-12-22';
 
-const INTL_LASTMOD = '2026-11-15';
+const INTL_LASTMOD = '2026-12-22';
 
 const sitemapEntries = [...SERVICES.map(s => [ZA.path(s.slug), SERVICES_LASTMOD]),
                         ...SERVICES.map(s => [INTL_R.path(s.slug), INTL_LASTMOD])].map(([path, lastmod]) => `  <url>

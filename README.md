@@ -14,8 +14,8 @@ logo's own shard splitting light (`prism.js`):
   `showPage()` it is also the services / packages / blog / contact views, with
   the ZAR prices.
 
-Alongside them are the generated service pages, three blog posts and three legal
-pages. The service pages and blog posts still speak to South African trades, so
+Alongside them are the generated service pages, the blog posts, three legal pages
+and `404.html`, which Vercel shows for any address that does not exist. The service pages and blog posts still speak to South African trades, so
 they link back to `/south-africa`, not the homepage. Deployed on Vercel, which
 serves the extensionless URLs (`cleanUrls`).
 
@@ -214,9 +214,9 @@ monthly. `tools/invoice.html` is the invoice. Paystack was removed in September
 
 ## Brand
 
-`theme.css` holds every colour, and the corner and glass tokens, as custom properties; `home.css`, `site.css` (service pages) and `article.css` (blog and legal pages) build on it. Nothing else in the repo
+`theme.css` holds every colour, and the corner and glass tokens, as custom properties; `home.css`, `site.css` (service pages) and `article.css` (blog, legal and 404 pages, no glass) build on it. Nothing else in the repo
 should carry a literal colour value. `/brand` holds the logo files, favicons and
-og-image; `brand/README.md` is the source of truth for usage.
+the menu art. The link previews sit at the root. `brand/README.md` is the source of truth for usage.
 
 ## Tools
 

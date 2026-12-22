@@ -22,7 +22,7 @@ The site is the studio's storefront. It explains what Prismatic Syntax does (web
 ## Positioning
 
 - **See it before you pay.** After a short call, the studio designs the homepage concept free. If the client does not want to go ahead after seeing it, they owe nothing.
-- **You own everything.** Every site is hand-built, with no page builder and no proprietary CMS. At handover the files, the content and the domain belong to the client, who can take them to any developer.
+- **You own everything.** Every site is hand-built, with no page builder and no proprietary CMS. The domain is registered in the client's name from the start, and at handover the files and the content are theirs too, to take to any developer.
 - **Fast launch.** Most sites go live in about two weeks once the deposit and content have landed. Stated as "about two weeks", never as a guarantee.
 
 ## Operating Context

@@ -79,7 +79,8 @@ createServer(async (req, res) => {
     const body = await read(t);
     if (body) return send(200, body, TYPES[extname(t)] || 'application/octet-stream');
   }
-  send(404, `404 — no file for ${url.pathname}\n`, 'text/plain; charset=utf-8');
+  // as Vercel does: the site's own 404 page
+  send(404, await read('/404.html') || `404: no file for ${url.pathname}\n`, 'text/html; charset=utf-8');
 // Loopback only: on shared Wi-Fi anyone could otherwise browse the repo, .git included.
 }).listen(port, '127.0.0.1', () => {
   console.log(`serving ${root} on http://localhost:${port}`);

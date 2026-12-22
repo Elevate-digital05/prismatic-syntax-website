@@ -47,7 +47,7 @@ The voice stays the same everywhere; the tone shifts with what the reader is doi
 |---|---|---|
 | Hero and headlines | Confident and short | "A full-stack creative agency. Built by hand." |
 | Service pages | Practical, trade-specific | "A tap-to-chat button on every page, pre-filled with a message so they do not have to think of what to say." |
-| Pricing and FAQ | Straight answers, the yes or no first | "Yes. Once the final payment is made, the domain, the files, and the content are yours." |
+| Pricing and FAQ | Straight answers, the yes or no first | "Yes. Once the final payment is made, the files and the content are yours, and your domain is registered in your name from the start." |
 | Reassurance | Calm, removes the risk | "If you do not want to go ahead after seeing it, you owe nothing." |
 | Form success | Says what happens next and when | "Request received. We will email you within one working day to set up the call." |
 | Form error | No blame, gives a way through | "Could not send. Email us instead: info@prismaticsyntax.com." |

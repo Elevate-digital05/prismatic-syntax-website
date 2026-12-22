@@ -142,6 +142,22 @@ for (const page of ['blog/website-cost-south-africa-2026.html', 'blog/whatsapp-m
   assert.ok(html.includes('<link rel="stylesheet" href="/article.css">') && !html.includes('<style>'),
     `${page}: styles itself inline again instead of using /article.css`);
 }
+/* The December 2026 audit: a figure with no source came out of the posts, the logo link had
+   no name on the legal pages, and a mistyped address met Vercel's own error page. */
+for (const page of ['blog/website-cost-south-africa-2026.html', 'blog/whatsapp-marketing-website.html',
+                    'blog/mobile-first-web-design-south-africa.html', ...INTL_BLOG,
+                    'privacy.html', 'terms.html', 'refund-policy.html', '404.html']) {
+  const html = readFileSync(page, 'utf8');
+  assert.equal((html.match(/<main>/g) || []).length, 1, `${page}: needs one <main>`);
+  assert.match(html, /class="logo" aria-label="/, `${page}: the logo link has no name for a screen reader`);
+  for (const [, n] of html.matchAll(/(\d+(?:[–-]\d+)?(?:%\+?|x)) /g)) {
+    assert.ok(n === '53%' ? /Google's own research/.test(html) : n === '50%' || n === '3x', `${page}: "${n}" has no source`);
+  }
+}
+assert.match(readFileSync('404.html', 'utf8'), /content="noindex"/, '404.html must not be indexed');
+for (const [, img] of [...out.values()].join('').matchAll(/property="og:image" content="https:\/\/www\.prismaticsyntax\.com\/([^"]+)"/g)) {
+  assert.ok(existsSync(img), `a page's link preview names ${img}, which does not exist`);
+}
 console.log('ok standalone pages: blog and legal pages carry the real logo and the legal links');
 
 /* ── the homepage actually links through to them ── */
@@ -542,7 +558,7 @@ console.log('ok audit: dev server local-only, security headers set, hash parsing
 /* ── the glass stays accessible ── the nav, menu and WhatsApp button are glass,
    and must turn solid for visitors who ask for less transparency or more
    contrast, and in browsers that cannot blur what is behind them. */
-for (const sheet of ['home.css', 'site.css', 'article.css']) {
+for (const sheet of ['home.css', 'site.css']) {
 const sheetCss = readFileSync(sheet, 'utf8');
 for (const [needle, what] of [['prefers-reduced-transparency:reduce', 'its reduced-transparency fallback'],
                               ['prefers-contrast:more', 'its increased-contrast fallback'],
@@ -550,7 +566,7 @@ for (const [needle, what] of [['prefers-reduced-transparency:reduce', 'its reduc
   assert.ok(sheetCss.includes(needle), `${sheet} lost ${what} for the glass`);
 }
 }
-console.log('ok glass: home.css, site.css and article.css keep solid fallbacks for reduced transparency, increased contrast and no backdrop-filter');
+console.log('ok glass: home.css and site.css keep solid fallbacks for reduced transparency, increased contrast and no backdrop-filter');
 
 /* ── the homepage menus follow the page ── the nav once listed Pricing before
    Team while the page showed Team first. Since / became five views like

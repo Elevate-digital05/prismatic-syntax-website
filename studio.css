@@ -77,7 +77,7 @@ nav.on-light .nav-sub { background: var(--paper); color: var(--text); border-col
 .nav-sub-all { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-dark); }
 nav.on-light .nav-sub-all { border-top-color: var(--line); }
 .nav-actions { display: flex; align-items: center; gap: 20px; }
-.nav-region { font: 500 var(--fs-small)/1 var(--f-display); opacity: .72; transition: opacity .25s; }
+.nav-region { display: inline-flex; align-items: center; min-height: 44px; font: 500 var(--fs-small)/1 var(--f-display); opacity: .72; transition: opacity .25s; }
 @media (hover: hover) { .nav-region:hover { opacity: 1; } }
 .btn-nav { min-height: 42px; padding: 0 20px; font-size: var(--fs-small); }
 .hamburger { display: none; position: relative; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
@@ -444,6 +444,7 @@ footer { background: var(--ink); color: #fff; padding-top: clamp(64px, 7.5vw, 12
   body:has(.cta-float.is-shown) .to-top { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 420px) {
+  :root { --fs-h1: 10.2vw; }
   .nav-region { font-size: 13px; }
 }
 

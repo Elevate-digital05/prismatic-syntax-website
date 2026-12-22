@@ -238,16 +238,12 @@ function renderPage(svc, all, R = ZA) {
   const h1Text = `${before}${hl}${after}`;
   const others = all.filter(s => s.slug !== svc.slug);
 
-  const pad = i => String(i + 1).padStart(2, '0');
-  const nn = pad(all.findIndex(s => s.slug === svc.slug));
   const discipline = (DISCIPLINES.find(d => d[2].includes(svc.slug)) || ['Studio'])[0];
-  const longest = Math.max(...svc.nav.split(' ').map(w => w.length));
   const cheapest = svc.pricing.tiers.filter(t => !(t.price && t.price.tbc)).sort((a, b) => a.price - b.price)[0];
   const fromPrice = cheapest ? `${R.money(cheapest.price)}${cheapest.per ? `<small> /${cheapest.per}</small>` : ''}` : '';
 
-  const included = svc.included.map((i, n) => `
+  const included = svc.included.map(i => `
         <li class="s-inc">
-          <span class="s-inc-n">${pad(n)}</span>
           <span class="s-inc-ico">${i.icon === 'whatsapp' ? waIcon(22) : icon(i.icon, 22)}</span>
           <h3>${esc(i.name)}</h3>
           <p>${esc(i.desc)}</p>
@@ -270,7 +266,7 @@ function renderPage(svc, all, R = ZA) {
         <details class="faq-item-accordion"><summary class="faq-q-accordion">${esc(f.q)}</summary><div class="faq-a-accordion">${f.a}</div></details>`).join('');
 
   const otherLinks = others.map(s =>
-    `        <a href="${R.path(s.slug)}"><span class="idx-n">${pad(all.indexOf(s))}</span><span class="idx-name">${esc(s.name)}</span><span class="idx-go" aria-hidden="true">→</span></a>`).join('\n');
+    `        <a href="${R.path(s.slug)}"><span class="idx-name">${esc(s.name)}</span><span class="idx-go" aria-hidden="true">→</span></a>`).join('\n');
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -375,24 +371,23 @@ ${all.map(s => `        <li><a href="${R.path(s.slug)}"${s.slug === svc.slug ? '
 </header>
 
 <div class="mobile-menu" id="mobileMenu">
-  <a class="mob-main" href="${R.home}"><span>01</span>Home</a>
-  <a class="mob-main" href="${R.services}"><span>02</span>Services</a>
+  <a class="mob-main" href="${R.home}">Home</a>
+  <a class="mob-main" href="${R.services}">Services</a>
   <div class="mob-subs">
 ${all.map(s => `    <a class="mob-sub" href="${R.path(s.slug)}">${esc(s.nav)}</a>`).join('\n')}
   </div>
-  <a class="mob-main" href="${R.home}#packages"><span>03</span>Packages</a>
-  <a class="mob-main" href="${R.home}#blog"><span>04</span>Blog</a>
-  <a class="mob-main" href="${R.home}#contact"><span>05</span>Contact</a>
+  <a class="mob-main" href="${R.home}#packages">Packages</a>
+  <a class="mob-main" href="${R.home}#blog">Blog</a>
+  <a class="mob-main" href="${R.home}#contact">Contact</a>
 </div>
 
 <main id="main">
 
   <div class="hero s-hero">
-    <p class="hero-word s-word" aria-hidden="true" style="--len:${longest}">${svc.nav.split(' ').map(w => `<span>${esc(w)}</span>`).join('')}</p>
-    <div class="hero-media s-beam" aria-hidden="true"><i class="s-ray"></i><i class="s-fan"></i><svg class="s-prism" viewBox="0 0 100 88"><polygon points="50 2 98 86 2 86"/></svg></div>
+    <div class="hero-media s-beam" aria-hidden="true"><i class="s-ray"></i><i class="s-fan"></i><svg class="s-prism" viewBox="0 5.2 240.26 380.36"><polygon points="167.67 5.2 240.26 195.38 72.58 385.56 0 195.38"/><path d="M167.67 5.2 72.58 385.56M0 195.38h240.26"/></svg></div>
     <div class="wrap hero-in">
       <ul class="hero-meta">
-        <li><a href="${R.services}">Services</a> <span class="s-of">${nn} / ${pad(all.length - 1)}</span></li>
+        <li><a href="${R.services}">Services</a></li>
         <li>${esc(svc.hero.kicker)}</li>
         <li>${fromPrice ? `From <span class="s-from">${fromPrice}</span>` : esc(discipline)}</li>
       </ul>
@@ -409,7 +404,7 @@ ${all.map(s => `    <a class="mob-sub" href="${R.path(s.slug)}">${esc(s.nav)}</a
 
   <div class="block" id="included">
     <div class="wrap">
-      <div class="block-head s-head"><p class="lbl"><span>01</span>Included</p><h2 class="h2">What's included</h2><p class="block-note">Everything below is part of the work, not an upsell once you have started.</p></div>
+      <div class="block-head s-head"><h2 class="h2">What's included</h2><p class="block-note">Everything below is part of the work, not an upsell once you have started.</p></div>
       <ul class="s-incl">${included}
       </ul>
     </div>
@@ -417,7 +412,7 @@ ${all.map(s => `    <a class="mob-sub" href="${R.path(s.slug)}">${esc(s.nav)}</a
 
   <div class="block band-ink">
     <div class="wrap split">
-      <div class="block-head"><p class="lbl"><span>02</span>Fit</p><h2 class="h2">Who it's for</h2></div>
+      <div class="block-head"><h2 class="h2">Who it's for</h2></div>
       <ul class="s-who">
 ${who}
       </ul>
@@ -426,7 +421,7 @@ ${who}
 
   <div class="block" id="pricing">
     <div class="wrap">
-      <div class="block-head s-head"><p class="lbl"><span>03</span>Pricing</p><h2 class="h2">What it costs</h2><p class="block-note">${esc(svc.pricing.lead)}${R.vat}</p></div>
+      <div class="block-head s-head"><h2 class="h2">What it costs</h2><p class="block-note">${esc(svc.pricing.lead)}${R.vat}</p></div>
       <div class="s-tiers t${svc.pricing.cols}">${tiers}
       </div>
       <p class="fine">${svc.pricing.note ? svc.pricing.note + ' ' : ''}${NO_CONCEPT_OFFER.has(svc.slug) ? '' : "Not sure yet? We'll build your homepage concept free, and you owe nothing if you don't go ahead."}</p>
@@ -435,7 +430,7 @@ ${who}
 
   <div class="block block-mist" id="faq">
     <div class="wrap split">
-      <div class="block-head"><p class="lbl"><span>04</span>Questions</p><h2 class="h2">Questions about ${esc(svc.name.toLowerCase())}</h2></div>
+      <div class="block-head"><h2 class="h2">Questions about ${esc(svc.name.toLowerCase())}</h2></div>
       <div class="faq">${faqs}
       </div>
     </div>
@@ -443,7 +438,7 @@ ${who}
 
   <div class="block">
     <div class="wrap split">
-      <div class="block-head"><p class="lbl"><span>05</span>More</p><h2 class="h2">Other things we do</h2><a class="link" href="${R.services}">All services <span aria-hidden="true">→</span></a></div>
+      <div class="block-head"><h2 class="h2">Other things we do</h2><a class="link" href="${R.services}">All services <span aria-hidden="true">→</span></a></div>
       <div class="idx">
 ${otherLinks}
       </div>
@@ -452,7 +447,6 @@ ${otherLinks}
 
   <div class="block band-ink closer s-closer">
     <div class="wrap">
-      <p class="lbl"><span>06</span>Start</p>
       <h2 class="closer-line">Tell us what you need</h2>
       <p class="s-close-p">Send a message with what your business does and what you are trying to fix. We'll come back with a straight answer on whether we can help and what it would cost.</p>
       <div class="s-ctas">
@@ -467,7 +461,7 @@ ${otherLinks}
 <footer>
   <div class="wrap">
     <div class="foot-top">
-      <p class="lbl"><span>→</span>Say hello</p>
+      <p class="lbl">Say hello</p>
       <a class="foot-mail" href="mailto:${EMAIL}">${EMAIL}</a>
     </div>
     <div class="foot-cols">
@@ -759,10 +753,8 @@ function inject(text, key, body, file) {
   return text.slice(0, i + open.length) + '\n' + body + '\n' + text.slice(j);
 }
 
-// The Services view on /south-africa: one numbered row per service, as on /.
-const pad2 = i => String(i + 1).padStart(2, '0');
-const homeCards = SERVICES.map((s, i) => `        <a class="svc-row" href="${ZA.path(s.slug)}">` +
-  `<span class="svc-n">${pad2(i)}</span>` +
+// The Services view on /south-africa: one row per service, as on /.
+const homeCards = SERVICES.map(s => `        <a class="svc-row" href="${ZA.path(s.slug)}">` +
   `<span class="svc-name">${esc(s.name)}</span>` +
   `<span class="svc-desc">${esc(s.cardDesc)}</span>` +
   `<span class="svc-tags">${s.cardList.slice(0, 3).map(esc).join(' · ')}</span>` +
@@ -770,7 +762,8 @@ const homeCards = SERVICES.map((s, i) => `        <a class="svc-row" href="${ZA.
 // The home view's short index of services on /south-africa: names only.
 // The home view's "What we do": the services grouped into the four disciplines of a
 // full-stack creative agency (December 2026), brand first, so the page no longer reads
-// as a web shop. Every service still links to its own page.
+// as a web shop. Every service still links to its own page. Their order is the hero's
+// (.hero-spec), whose links land on these cards by id, and the spectrum's, red to violet.
 const DISCIPLINES = [
   ['Brand', 'A logo, colours and type that make you recognisable everywhere.', ['brand-identity']],
   ['Digital', 'Websites, online shops and booking, designed and built by hand.', ['web-design', 'ecommerce', 'booking-systems']],
@@ -778,7 +771,7 @@ const DISCIPLINES = [
   ['Growth', 'Get found on Google, and keep everything running once it is live.', ['seo', 'maintenance']]
 ];
 function disciplines(path) {
-  return DISCIPLINES.map(([name, line, slugs], i) => `          <li class="disc-i"><span class="disc-n">${String(i + 1).padStart(2, '0')}</span><h3 class="disc-h">${name}</h3><p class="disc-d">${esc(line)}</p><ul class="disc-s">` +
+  return DISCIPLINES.map(([name, line, slugs]) => `          <li class="disc-i" id="${name.toLowerCase()}"><h3 class="disc-h">${name}</h3><p class="disc-d">${esc(line)}</p><ul class="disc-s">` +
     slugs.map(slug => { const s = SERVICES.find(x => x.slug === slug); if (!s) throw new Error(`no service ${slug}`); return `<li><a href="${path(slug)}">${esc(s.name)}<span aria-hidden="true">→</span></a></li>`; }).join('') +
     `</ul></li>`).join('\n');
 }
@@ -826,10 +819,8 @@ const sitemapEntries = [...SERVICES.map(s => [ZA.path(s.slug), SERVICES_LASTMOD]
    index.html is the international studio page; everything written for South
    African trades lives on south-africa.html. Each service links to its
    international page at /international/<slug>, in USD, never to the rand one. */
-const two = i => String(i + 1).padStart(2, '0');
-// The Services view: one numbered row per service, in type, no icons or boxes.
-const intlServices = SERVICES.map((s, i) => `        <a class="svc-row" href="${INTL_R.path(s.slug)}">` +
-  `<span class="svc-n">${two(i)}</span>` +
+// The Services view: one row per service, in type, no icons or boxes.
+const intlServices = SERVICES.map(s => `        <a class="svc-row" href="${INTL_R.path(s.slug)}">` +
   `<span class="svc-name">${esc(s.name)}</span>` +
   `<span class="svc-desc">${esc(s.cardDesc)}</span>` +
   `<span class="svc-tags">${s.cardList.slice(0, 3).map(esc).join(' · ')}</span>` +
@@ -841,9 +832,9 @@ const intlNavServices = SERVICES.map(s => `        <li><a href="${INTL_R.path(s.
 const intlFootServices = SERVICES.map(s => `          <li><a href="${INTL_R.path(s.slug)}">${esc(s.nav)}</a></li>`).join('\n');
 const intlMobServices = SERVICES.map(s => `    <a class="mob-sub" href="${INTL_R.path(s.slug)}">${esc(s.nav)}</a>`).join('\n');
 // Three ways in on the home view, with the starting figures from lib/pricing-usd.js.
-const intlPaths = `        <a class="way" href="#packages"><span class="way-n">01</span><span class="way-q">“We need to look the part”</span><span class="way-v">Make</span><span class="way-d">A new website and brand look, or a full redesign. From <strong>${usd(USD_PACKAGES.Starter)}</strong>.</span><span class="way-go" aria-hidden="true">→</span></a>
-        <a class="way" href="#retainers"><span class="way-n">02</span><span class="way-q">“I already have a site”</span><span class="way-v">Maintain</span><span class="way-d">Hosting, backups and small changes, every month. From <strong>${usd(USD_RETAINER_FROM)}</strong> a month.</span><span class="way-go" aria-hidden="true">→</span></a>
-        <a class="way" href="#services"><span class="way-n">03</span><span class="way-q">“I need more enquiries”</span><span class="way-v">Grow</span><span class="way-d">SEO, your Google profile, copy and video that bring in enquiries.</span><span class="way-go" aria-hidden="true">→</span></a>`;
+const intlPaths = `        <a class="way" href="#packages"><span class="way-q">“We need to look the part”</span><span class="way-v">Make</span><span class="way-d">A new website and brand look, or a full redesign. From <strong>${usd(USD_PACKAGES.Starter)}</strong>.</span><span class="way-go" aria-hidden="true">→</span></a>
+        <a class="way" href="#retainers"><span class="way-q">“I already have a site”</span><span class="way-v">Maintain</span><span class="way-d">Hosting, backups and small changes, every month. From <strong>${usd(USD_RETAINER_FROM)}</strong> a month.</span><span class="way-go" aria-hidden="true">→</span></a>
+        <a class="way" href="#services"><span class="way-q">“I need more enquiries”</span><span class="way-v">Grow</span><span class="way-d">SEO, your Google profile, copy and video that bring in enquiries.</span><span class="way-go" aria-hidden="true">→</span></a>`;
 
 // USD figures are Kabelo's to set in lib/pricing-usd.js, never converted from
 // the rand sheet. Until every one is filled in, the section is one quote-on-call

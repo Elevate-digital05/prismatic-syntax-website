@@ -305,7 +305,7 @@
     box.className = 'consent' + (now ? ' is-now' : '');
     box.setAttribute('role', 'region');
     box.setAttribute('aria-label', 'Analytics choice');
-    box.innerHTML = '<p>Can we count your visit? Whop analytics shows us which pages help, and only runs if you say yes. <a href="/privacy#tracking">Privacy policy</a></p>' +
+    box.innerHTML = '<p>Can we count your visit with Whop analytics? <a href="/privacy#tracking">Privacy policy</a></p>' +
       '<div class="consent-btns"><button type="button" data-choice="denied">No thanks</button><button type="button" data-choice="granted">Allow</button></div>';
     box.addEventListener('click', function (e) {
       const btn = e.target.closest('[data-choice]');

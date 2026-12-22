@@ -31,6 +31,7 @@ The site has no build step for CSS, so the three usual token layers live as cust
 | `--blue` | `#0046ff` | The one accent: primary action, hero highlight, active states |
 | `--blue-dark` | `#0038cc` | Accent hover |
 | `--blue-light` | `#6f9bff` | Accent as small text on ink |
+| `--spec-red`, `--spec-gold`, `--spec-green`, `--spec-violet` | `#ff5b45` `#ffc53d` `#35d3b0` `#8a6bff` | The four bands of the prism's light, one per discipline: thin rules only |
 | `--whatsapp` | `#25D366` | The floating chat button only |
 
 **Rules.** Blue carries white text, never ink. On ink, small blue text uses `--blue-light`; large display type in `--blue` on ink is fine. Blue stays scarce.
@@ -162,11 +163,13 @@ Native `<details>`/`<summary>` on both entry pages, questions visible by default
 
 ### Consent notice
 
-Appears on the first scroll of a visit, never on load, so it cannot cover the hero. Bottom-right on wide screens above the floating button, full-width at the foot of a phone. "Allow" and "No thanks" share one neutral style.
+Appears on the first scroll of a visit, never on load, so it cannot cover the hero. One slim bar at the bottom left, full-width at the foot of a phone, and never on the contact view, where it covered the form. "Allow" and "No thanks" share one neutral style.
 
-### Hero
+### Hero (entry pages, December 22, 2026)
 
-Text column with the live glass beside it on desktop. Up to 1080px the glass stacks above the text. On phones (760px and under) the order flips to headline, offer and **Book a call** first, then the glass, so the primary action is in the first screen. The glass is `aria-hidden`, so reading and focus order never change.
+The free concept is the headline. The glass is the logo's own shard, drawn by `prism.js` inside `.hero-stage`: on the right on wide screens, above the headline up to 1080px. The beam runs level above the words, so light and type never overlap. Under the copy, four links name the disciplines, each with a rule in the colour of its band; pointing at one lights that band, and holding anywhere in the hero pulls the four apart. Where WebGL2 is missing the flat mark stands in. The service pages draw the same picture in CSS.
+
+There is one navigation, the bar at the top. The floating dock, the section rail, the ghost wordmark and the numbered labels were removed for competing with the page; only the four process steps keep numbers, because they are a sequence.
 
 ### Client logos
 

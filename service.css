@@ -1,45 +1,39 @@
 /* The service pages (/services/<slug> and /international/<slug>), rebuilt December 17, 2026
    in the agency look of the entry pages: studio.css carries the nav, type, blocks, FAQ,
-   closer and footer, and this file adds what only a service page has. The hero is a
-   light beam drawn in CSS (no WebGL on these pages, so they stay light on every phone),
-   with the service's name as a giant wordmark behind it. Still no backdrop-filter. */
+   closer and footer, and this file adds what only a service page has. The hero is the
+   homepage's picture drawn in CSS (no WebGL on these pages, so they stay light on every
+   phone): a level beam above the headline, the logo's shard as the glass, and the fan. Still no backdrop-filter. */
 
 /* ── hero ── */
 .s-hero { min-height: min(100svh, 980px); }
 .s-hero h1 { max-width: 15ch; font-size: clamp(40px, 5.8vw, 100px); }
-.s-word { top: 46%; font-size: min(17.5vw, 290px, calc((100vw - 2 * var(--pad)) / (var(--len) * .58))); }
-.s-word span + span { padding-left: 10%; }
 .hero-meta a { color: #fff; border-bottom: 1px solid var(--line-dark); transition: border-color .3s var(--ease); }
 .hero-meta a:hover { border-bottom-color: currentColor; }
-.s-of { margin-left: 8px; color: var(--blue-light); font-variant-numeric: tabular-nums; }
 .s-from { color: #fff; font-variant-numeric: tabular-nums; }
 .s-from small { font-size: 1em; color: var(--grey-dark); }
 
-/* The beam: white light comes in from the left, meets a glass prism and leaves as a fan
-   of colour, the same idea as the homepage's prism beam, in two gradients and a line. */
-.s-beam { --px: 58%; --py: 46%; }
-.s-beam::before { left: var(--px); top: var(--py); width: min(62vw, 70svh, 760px); }
-.s-ray { position: absolute; left: -4%; top: var(--py); width: calc(var(--px) + 4%); height: 2px; transform-origin: 100% 50%; rotate: -9deg; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55) 40%, #fff); box-shadow: 0 0 22px 3px rgba(255, 255, 255, .22); }
-.s-fan { position: absolute; left: var(--px); top: calc(var(--py) - 34%); width: calc(100% - var(--px) + 4%); height: 68%; clip-path: polygon(0 49.4%, 100% 0, 100% 100%, 0 50.6%); background: linear-gradient(180deg, #ff4d4d 0%, #ff9f2e 17%, #ffe44d 33%, #44e08a 50%, #33b8ff 67%, #4a62ff 83%, #a05cff 100%); opacity: .5; mix-blend-mode: screen; transform-origin: 0 50%; }
-.s-prism { position: absolute; left: var(--px); top: var(--py); width: clamp(84px, 9vw, 150px); translate: -50% -56%; overflow: visible; }
-.s-prism polygon { fill: color-mix(in srgb, var(--blue) 14%, transparent); stroke: rgba(255, 255, 255, .7); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+/* --px and --py are where the light enters the glass; --pw is the glass's width. */
+.s-beam { --px: 74%; --py: calc(var(--nav-h) + 32px + 17svh); --pw: clamp(110px, 13vw, 210px); }
+.s-ray { position: absolute; left: 0; top: var(--py); width: var(--px); height: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, .5), #fff); box-shadow: 0 0 22px 3px rgba(255, 255, 255, .2); }
+.s-fan { position: absolute; left: calc(var(--px) + var(--pw) * .46); top: var(--py); width: 60vw; height: 60vw; clip-path: polygon(0 0, 100% 58%, 100% 100%, 88% 100%); background: conic-gradient(from 90deg at 0 0, transparent 29deg, var(--spec-red) 31deg, var(--spec-gold) 37deg, var(--spec-green) 43deg, var(--spec-violet) 49deg, transparent 52deg); opacity: .6; mix-blend-mode: screen; -webkit-mask: radial-gradient(circle at 0 0, #000 10%, transparent 80%); mask: radial-gradient(circle at 0 0, #000 10%, transparent 80%); transform-origin: 0 0; }
+.s-prism { position: absolute; left: var(--px); top: var(--py); width: var(--pw); translate: -34% -24%; rotate: 8deg; overflow: visible; }
+.s-prism polygon { fill: color-mix(in srgb, var(--blue) 20%, transparent); stroke: rgba(255, 255, 255, .75); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.s-prism path { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 1; vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: no-preference) {
   .s-fan { animation: s-fan 7s var(--ease) infinite alternate; }
   .js-ready .s-ray { animation: s-ray 1.2s .2s var(--ease) both; }
   .js-ready .s-fan { animation: s-open 1.1s .9s var(--ease) both, s-fan 7s 2s var(--ease) infinite alternate; }
   @keyframes s-ray { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-  @keyframes s-open { from { opacity: 0; scale: .2 1; } }
-  @keyframes s-fan { to { opacity: .68; scale: 1 1.06; } }
+  @keyframes s-open { from { opacity: 0; } }
+  @keyframes s-fan { to { opacity: .78; } }
 }
 
 /* ── what's included: a hairline grid, numbered, the icon turning blue on hover ── */
 .s-head { display: grid; grid-template-columns: 5fr 7fr; gap: 20px clamp(40px, 6vw, 120px); align-items: end; }
-.s-head .lbl { grid-column: 1 / -1; margin-bottom: 0; }
 .s-head .block-note { margin-top: 0; justify-self: end; }
 .s-incl { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--text); border-left: 1px solid var(--line); }
 .s-inc { position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 280px; padding: clamp(22px, 2.2vw, 32px); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background-color .4s var(--ease); }
 .s-inc:hover { background: var(--mist); }
-.s-inc-n { font: 500 13px/1 var(--f-display); color: var(--blue); font-variant-numeric: tabular-nums; }
 .s-inc-ico { margin: auto 0 8px; color: var(--grey); transition: color .4s var(--ease), translate .4s var(--ease); }
 .s-inc:hover .s-inc-ico { color: var(--blue); translate: 0 -4px; }
 .s-inc h3 { font: 500 clamp(20px, 1.7vw, 26px)/1.1 var(--f-display); letter-spacing: -.03em; }
@@ -92,8 +86,7 @@
   .s-tiers.t4 .tier:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 1080px) {
-  .s-beam { --px: 70%; --py: 36%; }
-  .s-word { top: 34%; }
+  .s-beam { --px: 56%; }
   .s-head { grid-template-columns: 1fr; }
   .s-head .block-note { justify-self: start; }
   .s-tiers.t3 { --cols: 1; }
@@ -103,13 +96,10 @@
 @media (max-width: 760px) {
   .s-hero { min-height: auto; }
   .s-hero .hero-in { padding-top: 24px; }
-  .s-hero h1 { padding-top: clamp(150px, 34vh, 260px); }
-  .s-beam { --px: 74%; --py: 30%; }
+  .s-hero h1 { padding-top: 210px; }
+  .s-beam { --px: 50%; --py: calc(var(--nav-h) + 150px); --pw: 96px; }
   .s-fan { opacity: .42; }
-  .s-word { top: 27%; }
-  .hero-meta li:nth-child(2) { display: list-item; }
-  .s-hero .hero-meta { grid-template-columns: 1fr; gap: 6px; }
-  .s-hero .hero-meta li:last-child { text-align: left; }
+  .s-hero .hero-meta { flex-direction: column; align-items: flex-start; gap: 6px; }
   .s-incl { grid-template-columns: 1fr; }
   .s-inc { min-height: 0; }
   .s-inc-ico { margin: 4px 0; }
@@ -120,4 +110,4 @@
   .s-ctas .btn { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .s-inc:hover .s-inc-ico { translate: none; } }
-@media print { .s-beam, .s-word { display: none; } }
+@media print { .s-beam { display: none; } }

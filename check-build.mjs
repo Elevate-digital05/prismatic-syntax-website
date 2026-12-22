@@ -306,12 +306,12 @@ console.log(tbc.length
 const home = out.get('index.html');
 const saPage = out.get('south-africa.html');
 // The two places the homepage names the country on purpose: the FAQ that says
-// plainly where the studio is based, and the link to /south-africa at the top.
+// plainly where the studio is based, and the link to /south-africa in the footer.
 const abroadQ = 'Do you work with clients outside South Africa?';
-const abroadA = 'Yes. We are based in Cape Town and work with clients across the UK, Europe and North America.';
+const abroadA = 'Yes. We are based in Cape Town and set up to work with businesses in the UK, Europe and North America.';
 assert.ok(home.includes(abroadQ) && home.includes(abroadA), 'the homepage lost the "clients outside South Africa" FAQ');
-const regionLink = '<a class="nav-region" href="/south-africa">South Africa →</a>';
-assert.ok(home.includes(regionLink), 'the homepage lost its "South Africa →" link at the top');
+const regionLink = '<a href="/south-africa">South Africa →</a>';
+assert.ok(home.slice(home.indexOf('<footer')).includes(regionLink), 'the homepage lost its "South Africa →" link in the footer');
 const homeRest = home.replaceAll(abroadQ, '').replaceAll(abroadA, '').replaceAll(regionLink, '');
 for (const banned of ['South Africa', 'Cape Town', 'Johannesburg', 'Paystack', 'ZAR', 'en_ZA', 'geo.', 'name="ICBM"', 'name="keywords"',
                       'currency-selector', 'lang-selector', 'lead-generating machine', 'twitter:site']) {
@@ -334,8 +334,10 @@ assert.equal((contactBlock.slice(0, contactBlock.indexOf('</section>')).match(/<
   'the homepage contact section has unbalanced <div> tags');
 const [book, mail, whatsapp] = ['>Request a call<', 'mailto:info@prismaticsyntax.com', 'wa.me/'].map(s => contactBlock.indexOf(s));
 assert.ok(book >= 0 && book < mail && mail < whatsapp, 'the homepage contact block must offer a call, then email, then WhatsApp');
-assert.ok(home.slice(home.indexOf('<nav'), home.indexOf('</nav>')).includes(regionLink),
-  'the "South Africa →" link belongs in the nav, where a South African visitor sees it before any dollar price');
+// December 2026: out of the nav, because it showed every overseas buyer the same packages at
+// about a quarter of the price. hreflang sends South African searchers straight to /south-africa.
+assert.ok(!home.slice(home.indexOf('<nav'), home.indexOf('<main')).includes('/south-africa'),
+  'the homepage menus link to the rand prices again; that link belongs in the footer');
 
 for (const tag of ['name="keywords"', 'name="geo.region"', 'name="geo.placename"', 'name="geo.position"', 'name="ICBM"',
                    '<meta property="og:locale" content="en_ZA">', '<link rel="canonical" href="https://www.prismaticsyntax.com/south-africa">']) {
@@ -415,11 +417,10 @@ for (const [page, body] of linkSources.filter(([p]) => /^(services|blog)\//.test
   assert.doesNotMatch(body.replace(/<!--[\s\S]*?-->/g, ''), /href="\/(?:#[^"]*)?"/,
     `${page} links to the international homepage; pages for South African trades lead back to /south-africa`);
 }
-// The way across sits at the top of each entry page, in the nav, so a visitor
-// sees it before any price in the wrong currency.
+// The way across from /south-africa sits in its nav; the homepage's is in its footer (above).
 assert.ok(saPage.slice(saPage.indexOf('<nav'), saPage.indexOf('</nav>')).includes('<a class="nav-region" href="/">International →</a>'),
   '/south-africa lost its "International →" link at the top');
-console.log('ok audiences: matching hreflang, a link across at the top of both entry pages, service pages and blog posts never link to /');
+console.log('ok audiences: matching hreflang, a link across in the nav of /south-africa and the footer of /, service pages and blog posts never link to /');
 
 /* ── the glass ── both entry pages carry three of the live WebGL form (prism.js): the
    hero, the dark band much further down, and the contact one. Each is a ray tracer, so
@@ -440,6 +441,25 @@ for (const [name, page] of [['index.html', home], ['south-africa.html', saPage]]
 assert.match(readFileSync('prism.js', 'utf8'), /querySelectorAll\('\.prism-canvas'\)/, 'prism.js drives only one canvas');
 assert.ok(!existsSync('assets/hero-portrait.jpg'), 'assets/hero-portrait.jpg came back');
 console.log('ok prism: both entry pages render the glass form once, in the hero, and the portrait is gone');
+
+/* ── the hero's four disciplines ── each link under the headline lands on its card in
+   "What we do", in the order of the bands prism.js draws, red to violet. */
+for (const [name, page] of [['index.html', home], ['south-africa.html', saPage]]) {
+  const spec = page.slice(page.indexOf('class="hero-spec"'), page.indexOf('</ul>', page.indexOf('class="hero-spec"')));
+  const ids = [...spec.matchAll(/href="#([a-z]+)"/g)].map(m => m[1]);
+  assert.deepEqual(ids, [...page.matchAll(/class="disc-i" id="([a-z]+)"/g)].map(m => m[1]), `${name}: the hero links and the discipline cards disagree`);
+  assert.equal(ids.length, 4, `${name}: prism.js draws four bands, so the hero lists four disciplines`);
+  // A concept cannot be built without knowing whose it is.
+  for (const field of ['name="business"', 'name="website"']) assert.ok(page.includes(field), `${name}: the contact form lost ${field}`);
+}
+/* ── a dearer package never promises slower support ── Premium once offered replies within
+   24 hours while Business, at a quarter of the price, offered the same day. */
+{
+  const { PACKAGES } = await import('./lib/packages.js');
+  const support = n => PACKAGES[n].features.map(f => [].concat(f)[0]).find(f => f.startsWith('Priority support'));
+  assert.equal(support('Premium'), support('Business'), 'Premium and Business promise different support');
+}
+console.log('ok hero: four disciplines match their cards, forms ask for the business and its site, support promises agree');
 
 /* ── the client wall ── lib/work.js is the only place a business is named, and both
    entry pages must show exactly what it lists: a tile hand-added to the HTML would

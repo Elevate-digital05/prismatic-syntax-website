@@ -1,8 +1,8 @@
 # Prismatic Syntax
 
 Static site. No framework, no dependencies. Two entry pages share one stylesheet
-(`home.css`), the hero motion (`home.js`) and the hero's live WebGL glass form
-(`prism.js`):
+(`studio.css`), the hero motion (`home.js`) and the hero's live WebGL prism, the
+logo's own shard splitting light (`prism.js`):
 
 - `index.html` is the international homepage. English only, no rand prices, no
   currency or language switch. Like `/south-africa` it is five views in one file
@@ -147,7 +147,7 @@ support hours, must not invent social proof, and must not price anything at a
 figure that is not published elsewhere on the site.
 
 It also holds the homepage to the international brief. Outside the one FAQ that
-says where the studio is based and the link to `/south-africa` at the top, the
+says where the studio is based and the link to `/south-africa` in the footer, the
 homepage may not mention South Africa, Cape Town, Johannesburg or Paystack, show
 a rand figure, carry the geo or keywords tags, or name SAST without `(UTC+2)`.
 Contact must offer a call, then email, then WhatsApp; `/south-africa` must keep
@@ -162,9 +162,9 @@ the questions on the page.
 The two entry pages also carry matching hreflang tags (`en` and `x-default` for
 the homepage, `en-ZA` for `/south-africa`), and the service pages and blog posts,
 which are written for South African trades, never link to the homepage. The way
-across is a link at the top of each entry page, in the nav, so nobody meets a
-price in the wrong currency first: "South Africa →" on the homepage and
-"International →" on `/south-africa`.
+across is "International →" in the nav of `/south-africa`, and "South Africa →" in
+the footer of the homepage. It left the homepage's nav in December 2026, because
+it showed overseas buyers the same packages at about a quarter of the price.
 
 ## Analytics
 

@@ -365,8 +365,8 @@
 </header>
 
 <div class="mobile-menu" id="mobileMenu">
-  <a class="mob-main" href="#home" onclick="navTo('home')"><span>01</span>Home</a>
-  <a class="mob-main" href="#services" onclick="navTo('services')"><span>02</span>Services</a>
+  <a class="mob-main" href="#home" onclick="navTo('home')">Home</a>
+  <a class="mob-main" href="#services" onclick="navTo('services')">Services</a>
   <div class="mob-subs">
 <!--BUILD:mob-services-->
     <a class="mob-sub" href="/services/web-design">Web Design</a>
@@ -379,9 +379,9 @@
     <a class="mob-sub" href="/services/brand-identity">Brand Identity</a>
 <!--/BUILD:mob-services-->
   </div>
-  <a class="mob-main" href="#packages" onclick="navTo('packages')"><span>03</span>Packages</a>
-  <a class="mob-main" href="#blog" onclick="navTo('blog')"><span>04</span>Blog</a>
-  <a class="mob-main" href="#contact" onclick="navTo('contact')"><span>05</span>Contact</a>
+  <a class="mob-main" href="#packages" onclick="navTo('packages')">Packages</a>
+  <a class="mob-main" href="#blog" onclick="navTo('blog')">Blog</a>
+  <a class="mob-main" href="#contact" onclick="navTo('contact')">Contact</a>
   <a class="btn menu-cta" href="https://wa.me/27650858437?text=Hi%20Kabelo%2C%20I%27d%20like%20a%20website%20for%20my%20business." target="_blank" rel="noopener noreferrer">WhatsApp us</a>
 </div>
 
@@ -391,32 +391,34 @@
 <section class="page active" id="page-home">
 
   <div class="hero">
-    <p class="hero-word" aria-hidden="true"><span>Prismatic</span><span>Syntax</span></p>
     <div class="hero-media" aria-hidden="true">
       <canvas class="prism-canvas"></canvas>
     </div>
     <div class="wrap hero-in">
-      <ul class="hero-meta">
-        <li>Cape Town creative agency</li>
-        <li>Brand, web, content &amp; video</li>
-        <li>Cape Town <span class="clock" data-clock>--:--</span> SAST</li>
-      </ul>
-      <p class="hero-hold" aria-hidden="true"><span class="hold-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle class="hold-arc" cx="18" cy="18" r="16" pathLength="1"/></svg></span><span><span class="h-fine">Click &amp; hold</span><span class="h-touch">Touch &amp; hold</span><br>to split the light</span></p>
-      <h1>Brand, web, content and video. <span class="hl">Made in Cape&nbsp;Town.</span></h1>
+      <div class="hero-meta">
+        <p>Cape Town creative agency</p>
+        <p class="hero-hold" aria-hidden="true"><span class="hold-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle class="hold-arc" cx="18" cy="18" r="16" pathLength="1"/></svg></span>Hold to split the light</p>
+      </div>
+      <div class="hero-stage" aria-hidden="true"></div>
+      <h1>See your new homepage <span class="hl">before you pay a&nbsp;cent.</span></h1>
       <div class="hero-foot">
-        <p class="hero-sub">A full-stack creative agency for South African businesses. Your logo, website, copy and video from one team, so it all looks like one business. Websites from <strong>R8,500</strong>.</p>
+        <p class="hero-sub">A full-stack creative agency for South African businesses. After a quick call, we design your homepage free. Not right? You owe nothing. Websites from <strong>R8,500</strong>.</p>
         <div class="hero-ctas">
           <a href="https://wa.me/27650858437?text=Hi%20Kabelo%2C%20I%27d%20like%20a%20website%20for%20my%20business." class="btn" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           <a href="#packages" class="link" onclick="showPage('packages')">See packages <span aria-hidden="true">→</span></a>
         </div>
       </div>
+      <ul class="hero-spec" aria-label="What we do">
+        <li><a href="#brand">Brand <span aria-hidden="true">↓</span></a></li>
+        <li><a href="#digital">Digital <span aria-hidden="true">↓</span></a></li>
+        <li><a href="#content">Content <span aria-hidden="true">↓</span></a></li>
+        <li><a href="#growth">Growth <span aria-hidden="true">↓</span></a></li>
+      </ul>
     </div>
-    <p class="wrap hero-assure"><strong>The free concept:</strong> after a quick call, we build your homepage design free. Not right? You owe nothing.</p>
   </div>
 
   <div class="stats" aria-label="The studio in numbers">
     <ul class="wrap stats-in">
-      <li><span class="stat-v">4</span><span class="stat-l">Disciplines under one roof: brand, web, content and growth</span></li>
       <li><span class="stat-v">7</span><span class="stat-l">Partners who own the studio, one on every project</span></li>
       <li><span class="stat-v">1<span class="stat-sep">–</span>2<small>days</small></span><span class="stat-l">From your call to a free homepage concept</span></li>
       <li><span class="stat-v"><span class="stat-sep">~</span>2<small>weeks</small></span><span class="stat-l">From your content landing to launch</span></li>
@@ -425,7 +427,7 @@
 
   <div class="block" id="work">
     <div class="wrap">
-      <div class="block-head"><p class="lbl"><span>01</span>Clients</p><h2 class="h2">Businesses we’ve built for</h2></div>
+      <div class="block-head"><h2 class="h2">Businesses we’ve built for</h2></div>
       <ul class="logos">
 <!--BUILD:work-wall-sa-->
         <li class="work-item"><img src="/assets/work/krestmore.webp" alt="Krestmore Construction" loading="lazy"></li>
@@ -450,24 +452,24 @@
 
   <div class="block">
     <div class="wrap">
-      <div class="block-head"><p class="lbl"><span>02</span>Start here</p><h2 class="h2">Make it, run it, grow&nbsp;it</h2></div>
+      <div class="block-head"><h2 class="h2">Make it, run it, grow&nbsp;it</h2></div>
       <div class="ways">
-        <a class="way" href="#packages" onclick="showPage('packages')"><span class="way-n">01</span><span class="way-q">“We need to look the part”</span><span class="way-v">Make</span><span class="way-d">A new website and brand look, or a full redesign. From <strong>R8,500</strong>, live in about two weeks.</span><span class="way-go" aria-hidden="true">→</span></a>
-        <a class="way" href="#packages" onclick="event.preventDefault(); showPage('packages','retainers')"><span class="way-n">02</span><span class="way-q">“I already have a site”</span><span class="way-v">Maintain</span><span class="way-d">Hosting, backups and small changes, every month. From <strong>R799</strong> a month.</span><span class="way-go" aria-hidden="true">→</span></a>
-        <a class="way" href="#services" onclick="showPage('services')"><span class="way-n">03</span><span class="way-q">“I need more leads”</span><span class="way-v">Grow</span><span class="way-d">SEO, your Google Business Profile, copy and video that turn searches into booked jobs.</span><span class="way-go" aria-hidden="true">→</span></a>
+        <a class="way" href="#packages" onclick="showPage('packages')"><span class="way-q">“We need to look the part”</span><span class="way-v">Make</span><span class="way-d">A new website and brand look, or a full redesign. From <strong>R8,500</strong>, live in about two weeks.</span><span class="way-go" aria-hidden="true">→</span></a>
+        <a class="way" href="#packages" onclick="event.preventDefault(); showPage('packages','retainers')"><span class="way-q">“I already have a site”</span><span class="way-v">Maintain</span><span class="way-d">Hosting, backups and small changes, every month. From <strong>R799</strong> a month.</span><span class="way-go" aria-hidden="true">→</span></a>
+        <a class="way" href="#services" onclick="showPage('services')"><span class="way-q">“I need more leads”</span><span class="way-v">Grow</span><span class="way-d">SEO, your Google Business Profile, copy and video that turn searches into booked jobs.</span><span class="way-go" aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>
 
   <div class="block block-mist">
     <div class="wrap split">
-      <div class="block-head"><p class="lbl"><span>03</span>What we do</p><h2 class="h2">Four disciplines, one&nbsp;team</h2><a class="link" href="#services" onclick="showPage('services')">All services <span aria-hidden="true">→</span></a></div>
+      <div class="block-head"><h2 class="h2">Four disciplines, one&nbsp;team</h2><a class="link" href="#services" onclick="showPage('services')">All services <span aria-hidden="true">→</span></a></div>
       <ul class="disc">
 <!--BUILD:sa-home-services-->
-          <li class="disc-i"><span class="disc-n">01</span><h3 class="disc-h">Brand</h3><p class="disc-d">A logo, colours and type that make you recognisable everywhere.</p><ul class="disc-s"><li><a href="/services/brand-identity">Brand identity<span aria-hidden="true">→</span></a></li></ul></li>
-          <li class="disc-i"><span class="disc-n">02</span><h3 class="disc-h">Digital</h3><p class="disc-d">Websites, online shops and booking, designed and built by hand.</p><ul class="disc-s"><li><a href="/services/web-design">Website design &amp; build<span aria-hidden="true">→</span></a></li><li><a href="/services/ecommerce">E-commerce stores<span aria-hidden="true">→</span></a></li><li><a href="/services/booking-systems">Booking systems<span aria-hidden="true">→</span></a></li></ul></li>
-          <li class="disc-i"><span class="disc-n">03</span><h3 class="disc-h">Content</h3><p class="disc-d">Words and video that sound like you and answer what customers ask.</p><ul class="disc-s"><li><a href="/services/copywriting">Content &amp; copywriting<span aria-hidden="true">→</span></a></li><li><a href="/services/video-editing">Video editing<span aria-hidden="true">→</span></a></li></ul></li>
-          <li class="disc-i"><span class="disc-n">04</span><h3 class="disc-h">Growth</h3><p class="disc-d">Get found on Google, and keep everything running once it is live.</p><ul class="disc-s"><li><a href="/services/seo">Search engine optimisation<span aria-hidden="true">→</span></a></li><li><a href="/services/maintenance">Monthly maintenance<span aria-hidden="true">→</span></a></li></ul></li>
+          <li class="disc-i" id="brand"><h3 class="disc-h">Brand</h3><p class="disc-d">A logo, colours and type that make you recognisable everywhere.</p><ul class="disc-s"><li><a href="/services/brand-identity">Brand identity<span aria-hidden="true">→</span></a></li></ul></li>
+          <li class="disc-i" id="digital"><h3 class="disc-h">Digital</h3><p class="disc-d">Websites, online shops and booking, designed and built by hand.</p><ul class="disc-s"><li><a href="/services/web-design">Website design &amp; build<span aria-hidden="true">→</span></a></li><li><a href="/services/ecommerce">E-commerce stores<span aria-hidden="true">→</span></a></li><li><a href="/services/booking-systems">Booking systems<span aria-hidden="true">→</span></a></li></ul></li>
+          <li class="disc-i" id="content"><h3 class="disc-h">Content</h3><p class="disc-d">Words and video that sound like you and answer what customers ask.</p><ul class="disc-s"><li><a href="/services/copywriting">Content &amp; copywriting<span aria-hidden="true">→</span></a></li><li><a href="/services/video-editing">Video editing<span aria-hidden="true">→</span></a></li></ul></li>
+          <li class="disc-i" id="growth"><h3 class="disc-h">Growth</h3><p class="disc-d">Get found on Google, and keep everything running once it is live.</p><ul class="disc-s"><li><a href="/services/seo">Search engine optimisation<span aria-hidden="true">→</span></a></li><li><a href="/services/maintenance">Monthly maintenance<span aria-hidden="true">→</span></a></li></ul></li>
 <!--/BUILD:sa-home-services-->
       </ul>
     </div>
@@ -475,7 +477,7 @@
 
   <div class="block band-ink" id="process">
     <div class="wrap">
-      <div class="block-head"><p class="lbl"><span>04</span>Process</p><h2 class="h2">Four steps, about two&nbsp;weeks</h2><p class="block-note">From the first call to a live site.</p></div>
+      <div class="block-head"><h2 class="h2">Four steps, about two&nbsp;weeks</h2><p class="block-note">From the first call to a live site.</p></div>
       <ol class="steps">
         <li><span class="step-n">01</span><h3>Call</h3><p>What you sell, who buys it, and how you want to come across.</p></li>
         <li><span class="step-n">02</span><h3>Free concept</h3><p>We design your homepage. Nothing is paid until you approve it.</p></li>
@@ -487,10 +489,10 @@
 
   <div class="block" id="team">
     <div class="wrap split">
-      <div class="block-head"><p class="lbl"><span>05</span>Team</p><h2 class="h2">Designers, developers, writers and&nbsp;editors</h2><p class="block-note">Seven equal owners and one developer, in Cape Town. You get a partner’s number, not an account manager’s.</p></div>
+      <div class="block-head"><h2 class="h2">Seven owners, no account&nbsp;managers</h2><p class="block-note">All in Cape Town. You talk to the person doing the work, and an owner is on every project.</p></div>
       <ul class="roster">
         <li><span class="r-name">Kabelo Tsotetsi</span><span class="r-role">Founding Partner · Technical director, web development &amp; SEO</span></li>
-        <li><span class="r-name">Josh Kotzee</span><span class="r-role">Founding Partner · Creative director, strategy &amp; video</span></li>
+        <li><span class="r-name">Josh Kotzee</span><span class="r-role">Founding Partner · Creative director, design &amp; video</span></li>
         <li><span class="r-name">Josh Leaner</span><span class="r-role">Founding Partner · Web development &amp; operations</span></li>
         <li><span class="r-name">Shaun Haye</span><span class="r-role">Founding Partner · Web development</span></li>
         <li><span class="r-name">Liam Kotzee</span><span class="r-role">Founding Partner · Web development &amp; client liaison</span></li>
@@ -503,7 +505,7 @@
 
   <div class="block block-mist" id="faq">
     <div class="wrap split">
-      <div class="block-head"><p class="lbl"><span>06</span>Questions</p><h2 class="h2">Frequently asked&nbsp;questions</h2></div>
+      <div class="block-head"><h2 class="h2">Frequently asked&nbsp;questions</h2></div>
       <div class="faq">
         <details class="faq-item-accordion"><summary class="faq-q-accordion">How much does a website cost in South Africa?</summary><div class="faq-a-accordion">Website costs in South Africa vary based on complexity. Basic small business websites start from R8,500, e-commerce sites from R20,000, and custom solutions vary. We offer flexible payment plans with a 50% deposit to start and the balance due before launch.</div></details>
         <details class="faq-item-accordion"><summary class="faq-q-accordion">How long does it take to build a website?</summary><div class="faq-a-accordion">Most websites launch within 2 weeks. Basic websites take 1-2 weeks, e-commerce sites 3-5 weeks, and custom enterprise projects 6-10 weeks.</div></details>
@@ -524,7 +526,6 @@
 
   <div class="block band-ink closer">
     <div class="wrap">
-      <p class="lbl"><span>07</span>Start</p>
       <a class="closer-line" href="#contact" onclick="showPage('contact')">See your homepage first. <span>Get your free concept <span aria-hidden="true">→</span></span></a>
     </div>
   </div>
@@ -534,7 +535,7 @@
 <section class="page" id="page-services">
   <div class="view-head">
     <div class="wrap">
-      <p class="lbl"><span>02</span>Services</p>
+      <p class="lbl">Services</p>
       <h1 class="h1">Brand, web, content and growth, from one&nbsp;team.</h1>
       <p class="lead">Bring us one piece or the whole picture. The same Cape Town partners make your identity, your website, your words and your video, then help you get found, so it all fits together.</p>
     </div>
@@ -543,21 +544,21 @@
     <div class="wrap">
       <div class="svc-list">
 <!--BUILD:svc-grid-->
-        <a class="svc-row" href="/services/web-design"><span class="svc-n">01</span><span class="svc-name">Website design &amp; build</span><span class="svc-desc">A new site, or a full rebuild of the one you have, designed for the phone first.</span><span class="svc-tags">Custom modern design · Mobile responsive · Fast &amp; SEO-friendly</span><span class="svc-go" aria-hidden="true">→</span></a>
-        <a class="svc-row" href="/services/seo"><span class="svc-n">02</span><span class="svc-name">Search engine optimisation</span><span class="svc-desc">Show up when nearby customers search Google for what you do, in the results and on Maps.</span><span class="svc-tags">Keyword research · On-page SEO · Google Business Profile</span><span class="svc-go" aria-hidden="true">→</span></a>
-        <a class="svc-row" href="/services/ecommerce"><span class="svc-n">03</span><span class="svc-name">E-commerce stores</span><span class="svc-desc">An online shop that loads fast on a phone and keeps checkout short.</span><span class="svc-tags">Product catalogue · Secure checkout · Payment gateway integration</span><span class="svc-go" aria-hidden="true">→</span></a>
-        <a class="svc-row" href="/services/maintenance"><span class="svc-n">04</span><span class="svc-name">Monthly maintenance</span><span class="svc-desc">Updates, backups and security checks every month, so the site keeps working while you run the business.</span><span class="svc-tags">Hosting included · Weekly backups · Security &amp; SSL monitoring</span><span class="svc-go" aria-hidden="true">→</span></a>
-        <a class="svc-row" href="/services/booking-systems"><span class="svc-n">05</span><span class="svc-name">Booking systems</span><span class="svc-desc">Clients book straight from your website instead of phoning. Made for salons, consultants and clinics.</span><span class="svc-tags">Online booking calendar · Email confirmations · Service &amp; staff selection</span><span class="svc-go" aria-hidden="true">→</span></a>
-        <a class="svc-row" href="/services/copywriting"><span class="svc-n">06</span><span class="svc-name">Content &amp; copywriting</span><span class="svc-desc">Website copy that answers what customers ask before they call, written in your voice.</span><span class="svc-tags">Homepage &amp; about copy · Service page content · SEO-optimised writing</span><span class="svc-go" aria-hidden="true">→</span></a>
-        <a class="svc-row" href="/services/video-editing"><span class="svc-n">07</span><span class="svc-name">Video editing</span><span class="svc-desc">Turn the footage already on your phone into short, sharp video for your website and social feeds.</span><span class="svc-tags">Social cuts &amp; reels · Subtitles &amp; captions · Colour &amp; sound</span><span class="svc-go" aria-hidden="true">→</span></a>
-        <a class="svc-row" href="/services/brand-identity"><span class="svc-n">08</span><span class="svc-name">Brand identity</span><span class="svc-desc">A logo, colours and type that hold together, so your van, your card and your website all look like one business.</span><span class="svc-tags">Logo design · Colour palette · Typography</span><span class="svc-go" aria-hidden="true">→</span></a>
+        <a class="svc-row" href="/services/web-design"><span class="svc-name">Website design &amp; build</span><span class="svc-desc">A new site, or a full rebuild of the one you have, designed for the phone first.</span><span class="svc-tags">Custom modern design · Mobile responsive · Fast &amp; SEO-friendly</span><span class="svc-go" aria-hidden="true">→</span></a>
+        <a class="svc-row" href="/services/seo"><span class="svc-name">Search engine optimisation</span><span class="svc-desc">Show up when nearby customers search Google for what you do, in the results and on Maps.</span><span class="svc-tags">Keyword research · On-page SEO · Google Business Profile</span><span class="svc-go" aria-hidden="true">→</span></a>
+        <a class="svc-row" href="/services/ecommerce"><span class="svc-name">E-commerce stores</span><span class="svc-desc">An online shop that loads fast on a phone and keeps checkout short.</span><span class="svc-tags">Product catalogue · Secure checkout · Payment gateway integration</span><span class="svc-go" aria-hidden="true">→</span></a>
+        <a class="svc-row" href="/services/maintenance"><span class="svc-name">Monthly maintenance</span><span class="svc-desc">Updates, backups and security checks every month, so the site keeps working while you run the business.</span><span class="svc-tags">Hosting included · Weekly backups · Security &amp; SSL monitoring</span><span class="svc-go" aria-hidden="true">→</span></a>
+        <a class="svc-row" href="/services/booking-systems"><span class="svc-name">Booking systems</span><span class="svc-desc">Clients book straight from your website instead of phoning. Made for salons, consultants and clinics.</span><span class="svc-tags">Online booking calendar · Email confirmations · Service &amp; staff selection</span><span class="svc-go" aria-hidden="true">→</span></a>
+        <a class="svc-row" href="/services/copywriting"><span class="svc-name">Content &amp; copywriting</span><span class="svc-desc">Website copy that answers what customers ask before they call, written in your voice.</span><span class="svc-tags">Homepage &amp; about copy · Service page content · SEO-optimised writing</span><span class="svc-go" aria-hidden="true">→</span></a>
+        <a class="svc-row" href="/services/video-editing"><span class="svc-name">Video editing</span><span class="svc-desc">Turn the footage already on your phone into short, sharp video for your website and social feeds.</span><span class="svc-tags">Social cuts &amp; reels · Subtitles &amp; captions · Colour &amp; sound</span><span class="svc-go" aria-hidden="true">→</span></a>
+        <a class="svc-row" href="/services/brand-identity"><span class="svc-name">Brand identity</span><span class="svc-desc">A logo, colours and type that hold together, so your van, your card and your website all look like one business.</span><span class="svc-tags">Logo design · Colour palette · Typography</span><span class="svc-go" aria-hidden="true">→</span></a>
 <!--/BUILD:svc-grid-->
       </div>
     </div>
   </div>
   <div class="block band-ink closer">
     <div class="wrap">
-      <p class="lbl"><span>→</span>Not sure what you need?</p>
+      <p class="lbl">Not sure what you need?</p>
       <a class="closer-line" href="#contact" onclick="showPage('contact')">Tell us what isn’t working. <span>Get a free quote <span aria-hidden="true">→</span></span></a>
     </div>
   </div>
@@ -567,7 +568,7 @@
 <section class="page" id="page-packages">
   <div class="view-head">
     <div class="wrap">
-      <p class="lbl"><span>03</span>Packages</p>
+      <p class="lbl">Packages</p>
       <h1 class="h1">No hidden fees. No&nbsp;surprises.</h1>
       <p class="lead">All prices in ZAR, once-off, and exclude VAT. <strong>Your homepage concept is free:</strong> the 50% deposit is due only once you approve it, and the balance before launch.</p>
     </div>
@@ -607,7 +608,7 @@
           <div class="p-amount" data-price="75000">R75,000<span class="p-plus">+</span></div><div class="pkg-period">fully custom · no limits</div>
           <p class="pkg-for">Bespoke builds and integrations.</p>
           <ul class="pkg-feats"><!--BUILD:feats-Premium-->
-<li>Discovery &amp; strategy workshop<span class="p-feat-new">New</span></li><li>Unlimited pages</li><li>Custom features, connected to the tools you already use</li><li>A full search strategy for Google</li><li>4 rounds of revisions</li><li>Direct line to the partners throughout</li><li>Priority support, replies within 24h on weekdays</li>
+<li>Discovery &amp; strategy workshop<span class="p-feat-new">New</span></li><li>Unlimited pages</li><li>Custom features, connected to the tools you already use</li><li>A full search strategy for Google</li><li>4 rounds of revisions</li><li>Direct line to the partners throughout</li><li>Priority support: same-day reply on weekdays</li>
 <!--/BUILD:feats-Premium--></ul>
           <a class="pkg-cta" href="#contact" onclick="showPage('contact')">Let's talk <span aria-hidden="true">→</span></a>
         </article>
@@ -623,7 +624,7 @@
   </div>
   <div class="block band-ink closer">
     <div class="wrap">
-      <p class="lbl"><span>→</span>Ready?</p>
+      <p class="lbl">Ready?</p>
       <a class="closer-line" href="https://wa.me/27650858437?text=Hi%20Kabelo%2C%20I%27d%20like%20a%20website%20for%20my%20business." target="_blank" rel="noopener noreferrer">Tell us what you need. <span>Chat on WhatsApp <span aria-hidden="true">→</span></span></a>
     </div>
   </div>
@@ -633,7 +634,7 @@
 <section class="page" id="page-blog">
   <div class="view-head">
     <div class="wrap">
-      <p class="lbl"><span>04</span>Blog</p>
+      <p class="lbl">Blog</p>
       <h1 class="h1">The Prismatic Syntax&nbsp;blog.</h1>
       <p class="lead">Practical advice for South African businesses: web design, SEO and getting more enquiries.</p>
     </div>
@@ -654,7 +655,7 @@
   <div class="block band-ink contact-block" id="contact">
     <div class="wrap">
       <div class="contact-head">
-        <p class="lbl"><span>05</span>Contact</p>
+        <p class="lbl">Contact</p>
         <h1 class="h1">Let’s start your&nbsp;project.</h1>
         <p class="lead">WhatsApp is the quickest way to reach us, and most questions are answered the same day. Prefer to write it out? Use the form and we reply within 24 hours.</p>
         <p class="contact-wa"><a class="btn" href="https://wa.me/27650858437?text=Hi%20Kabelo%2C%20I%27d%20like%20a%20website%20for%20my%20business." target="_blank" rel="noopener noreferrer">WhatsApp +27 65 085 8437</a></p>
@@ -666,6 +667,10 @@
             <div class="form-row">
               <div class="form-group"><label for="cf-name">Your name *</label><input id="cf-name" type="text" name="name" autocomplete="name" required></div>
               <div class="form-group"><label for="cf-wa">WhatsApp number *</label><input id="cf-wa" type="tel" name="whatsapp" autocomplete="tel" placeholder="+27 ..." required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="cf-business">Business name *</label><input id="cf-business" type="text" name="business" autocomplete="organization" maxlength="160" required></div>
+              <div class="form-group"><label for="cf-site">Current website <span class="opt">(if you have one)</span></label><input id="cf-site" type="text" name="website" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourbusiness.co.za"></div>
             </div>
             <div class="form-group"><label for="cf-email">Email <span class="opt">(optional)</span></label><input id="cf-email" type="email" name="email" autocomplete="email" placeholder="you@example.com"></div>
             <div class="form-group"><label for="cf-message">Tell us about your project *</label><textarea id="cf-message" name="message" placeholder="Your business, what you need, and any questions you have." required></textarea></div>
@@ -708,7 +713,7 @@
 <footer>
   <div class="wrap">
     <div class="foot-top">
-      <p class="lbl"><span>→</span>Say hello</p>
+      <p class="lbl">Say hello</p>
       <a class="foot-mail" href="mailto:info@prismaticsyntax.com">info@prismaticsyntax.com</a>
     </div>
     <div class="foot-cols">
@@ -839,15 +844,6 @@ updateNav();
   new IntersectionObserver(function (e) { heroSeen = e[0].isIntersecting; show(); }).observe(ctas);
   window.addEventListener('hashchange', show);
   window.addEventListener('scroll', show, { passive: true });
-})();
-
-/* Cape Town time in the hero. UTC+2 all year, so a fixed offset is exact. */
-(function () {
-  const clock = document.querySelector('[data-clock]');
-  if (!clock) return;
-  const pad = function (n) { return String(n).padStart(2, '0'); };
-  const tick = function () { const d = new Date(Date.now() + 2 * 36e5); clock.textContent = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); };
-  tick(); setInterval(tick, 30000);
 })();
 </script>
 

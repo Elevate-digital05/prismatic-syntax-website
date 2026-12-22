@@ -12,20 +12,33 @@
 .s-from { color: #fff; font-variant-numeric: tabular-nums; }
 .s-from small { font-size: 1em; color: var(--grey-dark); }
 
-/* --px and --py are where the light enters the glass; --pw is the glass's width. */
-.s-beam { --px: 74%; --py: calc(var(--nav-h) + 32px + 17svh); --pw: clamp(110px, 13vw, 210px); }
-.s-ray { position: absolute; left: 0; top: var(--py); width: var(--px); height: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, .5), #fff); box-shadow: 0 0 22px 3px rgba(255, 255, 255, .2); }
-.s-fan { position: absolute; left: calc(var(--px) + var(--pw) * .46); top: var(--py); width: 60vw; height: 60vw; background: conic-gradient(from 90deg at 0 0, transparent 29deg, var(--spec-red) 31deg, var(--spec-gold) 37deg, var(--spec-green) 43deg, var(--spec-violet) 49deg, transparent 52deg); opacity: .6; mix-blend-mode: screen; -webkit-mask: radial-gradient(circle at 0 0, #000 10%, transparent 80%); mask: radial-gradient(circle at 0 0, #000 10%, transparent 80%); transform-origin: 0 0; }
-.s-prism { position: absolute; left: var(--px); top: var(--py); width: var(--pw); translate: -34% -24%; rotate: 8deg; overflow: visible; }
-.s-prism polygon { fill: color-mix(in srgb, var(--blue) 20%, transparent); stroke: rgba(255, 255, 255, .75); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-.s-prism path { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 1; vector-effect: non-scaling-stroke; }
-/* the same order as the homepage: the beam crosses, then the spectrum opens from the glass */
+/* --px and --py are where the light enters the glass, --pw is the glass's width. Every part
+   is placed from that one point, in fractions of --pw, so the beam, the glass and the fan
+   meet at every size. The fractions are prism.js's own trace (the same turn, entry point and
+   dispersion): the light leaves the right face at .5, .176 and spreads from 38 degrees (red)
+   to 49 (violet) about .452, .133, just inside the glass. .s-fan is cut along that face. */
+.s-beam { --px: 74%; --py: calc(var(--nav-h) + 32px + max(17svh, var(--pw) * .33 + 40px)); --pw: clamp(130px, 14vw, 230px); }
+.s-ray { position: absolute; left: 0; top: calc(var(--py) - 1px); width: var(--px); height: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, .5), #fff); box-shadow: 0 0 22px 3px rgba(255, 255, 255, .2); }
+.s-fan { position: absolute; left: calc(var(--px) + var(--pw) * .4525); top: calc(var(--py) + var(--pw) * .1326); width: 70vw; height: 70vw; clip-path: polygon(calc(var(--pw) * -.0678) calc(var(--pw) * -.4621), 100% calc(var(--pw) * -.4621), 100% 100%, calc(var(--pw) * .121) 100%, calc(var(--pw) * .121) calc(var(--pw) * .3639)); }
+.s-fan::before { content: ''; position: absolute; inset: 0; background: conic-gradient(from 90deg at 0 0, transparent 36.4deg, var(--spec-red) 38.4deg, var(--spec-gold) 40.6deg, var(--spec-green) 43.2deg, var(--spec-violet) 47.6deg, transparent 50.6deg); -webkit-mask: radial-gradient(circle at 0 0, #000 8%, transparent 88%); mask: radial-gradient(circle at 0 0, #000 8%, transparent 88%); }
+.s-prism { position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--pw); overflow: visible; }
+.s-prism path { fill: none; vector-effect: non-scaling-stroke; }
+.s-prism .s-blue { fill: color-mix(in srgb, var(--blue) 46%, transparent); stroke: rgba(255, 255, 255, .22); }
+.s-prism .s-clear { fill: rgba(255, 255, 255, .07); }
+.s-prism .s-rim { stroke: rgba(255, 255, 255, .75); stroke-width: 1.5; stroke-linejoin: round; }
+.s-prism .s-in { stroke: #fff; stroke-width: 2; }
+/* the small flare where the light enters the glass and where it leaves */
+.s-beam::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--px) var(--py), rgba(255, 255, 255, .8), rgba(255, 255, 255, .22) 4px, rgba(255, 255, 255, .05) 11px, transparent 20px), radial-gradient(circle at calc(var(--px) + var(--pw) * .5) calc(var(--py) + var(--pw) * .176), rgba(255, 255, 255, .9), rgba(255, 255, 255, .26) 5px, rgba(255, 255, 255, .06) 13px, transparent 24px); }
+/* the same order as the homepage: the beam crosses, the glass takes it, the spectrum opens */
 @media (prefers-reduced-motion: no-preference) {
   .js-ready .s-ray { transform-origin: 0 50%; animation: s-ray .55s .05s cubic-bezier(.3, 0, .4, 1) both; }
   .js-ready .s-prism { animation: hero-fade .4s both; }
-  .js-ready .s-fan { animation: s-open .9s .58s var(--ease) both; }
+  .js-ready .s-in { animation: s-in .12s .58s linear both; }
+  .js-ready .s-beam::after { animation: hero-fade .3s .6s both; }
+  .js-ready .s-fan::before { animation: s-open .9s .68s var(--ease) both; }
   @keyframes s-ray { from { scale: 0 1; } }
-  @keyframes s-open { from { clip-path: circle(0 at 0 0); } to { clip-path: circle(130% at 0 0); } }
+  @keyframes s-in { from { scale: 0; } }
+  @keyframes s-open { from { clip-path: circle(0 at 0 0); } to { clip-path: circle(150% at 0 0); } }
 }
 
 /* ── what's included: a hairline grid, numbered, the icon turning blue on hover ── */
@@ -86,7 +99,9 @@
   .s-tiers.t4 .tier:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 1080px) {
-  .s-beam { --px: 56%; }
+  .s-beam { --px: 56%; --pw: 170px; }
+  /* studio.css drops the headline's room here, because the homepage's glass moves into the flow; this one doesn't */
+  .s-hero h1 { margin-top: auto; padding-top: calc(max(17svh, 96px) + 190px); }
   .s-head { grid-template-columns: 1fr; }
   .s-head .block-note { justify-self: start; }
   .s-tiers.t3 { --cols: 1; }
@@ -97,8 +112,7 @@
   .s-hero { min-height: auto; }
   .s-hero .hero-in { padding-top: 24px; }
   .s-hero h1 { padding-top: 210px; }
-  .s-beam { --px: 50%; --py: calc(var(--nav-h) + 150px); --pw: 96px; }
-  .s-fan { opacity: .42; }
+  .s-beam { --px: 53%; --py: calc(var(--nav-h) + 150px); --pw: min(118px, 30vw); }
   .s-hero .hero-meta { flex-direction: column; align-items: flex-start; gap: 6px; }
   .s-incl { grid-template-columns: 1fr; }
   .s-inc { min-height: 0; }

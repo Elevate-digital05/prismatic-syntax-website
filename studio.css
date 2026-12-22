@@ -253,9 +253,11 @@ nav.on-light .nav-sub-all { border-top-color: var(--line); }
 /* the closing line */
 .closer { padding: clamp(80px, 9vw, 144px) 0; }
 .closer-line { display: block; max-width: 13ch; font-size: var(--fs-huge); line-height: .92; letter-spacing: -.055em; }
-.closer-line > span { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(28px, 3vw, 48px); padding-bottom: 6px; border-bottom: 1px solid currentColor; font-size: clamp(18px, 1.6vw, 24px); line-height: 1; letter-spacing: -.02em; color: var(--blue-light); }
-.closer-line > span > span { transition: translate .3s var(--ease); }
-@media (hover: hover) { .closer-line:hover > span > span { translate: 6px 0; } }
+/* only the entry pages' closer is a link with a call to action under it; on the service pages
+   it is a heading, whose words home.js wraps in spans of their own */
+a.closer-line > span { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(28px, 3vw, 48px); padding-bottom: 6px; border-bottom: 1px solid currentColor; font-size: clamp(18px, 1.6vw, 24px); line-height: 1; letter-spacing: -.02em; color: var(--blue-light); }
+a.closer-line > span > span { transition: translate .3s var(--ease); }
+@media (hover: hover) { a.closer-line:hover > span > span { translate: 6px 0; } }
 
 /* ── views ── */
 .view-head { padding: calc(var(--nav-h) + clamp(48px, 6vw, 96px)) 0 clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--line); }

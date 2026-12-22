@@ -615,3 +615,9 @@ console.log('ok motion: reduced motion stills movement without switching every t
   assert.match(readFileSync('vercel.json', 'utf8'), /script-src[^;]*https:\/\/t\.whop\.tw/, 'the CSP no longer allows Whop, so consent would load nothing');
 }
 console.log('ok analytics: Whop loads only from home.js after consent, and the privacy policy says so');
+
+/* The closer's call to action is styled as "the span inside the link". On the service pages the
+   closer is a heading, and home.js wraps its words in spans, so an unscoped rule there turned
+   "Tell us what you need" into five small underlined links. */
+assert.doesNotMatch(readFileSync('studio.css', 'utf8'), /(^|[\s,}])\.closer-line(:hover)? > span \{/m, 'studio.css styles every span in a closer; scope it to a.closer-line');
+console.log('ok closer: only the linked closers style their span as a call to action');

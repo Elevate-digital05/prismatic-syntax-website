@@ -425,8 +425,7 @@
       </div>
       <div class="contact-wrap">
         <div class="contact-form">
-          <form action="https://formspree.io/f/mqegrkbj" method="POST" id="contact-form">
-            <input type="hidden" name="_subject" value="Call request from prismaticsyntax.com">
+          <form action="/api/enquiry" method="POST" id="contact-form">
             <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
             <div class="form-row">
               <div class="form-group"><label for="cf-name">Your name *</label><input id="cf-name" type="text" name="name" autocomplete="name" maxlength="120" required></div>
@@ -613,7 +612,7 @@
     if (!msg.value) msg.value = 'I\'m interested in ' + (svc ? svc + ' (' + tier + ')' : tier) + '. ';
   }
 
-  // ponytail: plain fetch to the same Formspree form /south-africa uses; without JS it posts to Formspree's own page.
+  // ponytail: plain fetch to api/enquiry.js, the same handler /south-africa uses; without JS the browser posts the form and shows its answer.
   const form = document.getElementById('contact-form');
   const status = document.getElementById('contact-status'); // role="alert": failures only
   const btn = form.querySelector('.btn-submit');

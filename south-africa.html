@@ -662,7 +662,7 @@
       </div>
       <div class="contact-wrap">
         <div class="contact-form">
-          <form action="https://formspree.io/f/mqegrkbj" method="POST" id="contact-form">
+          <form action="/api/enquiry" method="POST" id="contact-form">
             <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
             <div class="form-row">
               <div class="form-group"><label for="cf-name">Your name *</label><input id="cf-name" type="text" name="name" autocomplete="name" required></div>
@@ -679,7 +679,7 @@
             <p id="contact-status" role="status" aria-live="polite" style="margin-top:14px;display:none;"></p>
           </form>
         <script>
-        // ponytail: plain fetch, no library. Falls through to Formspree's own page if JS fails.
+        // ponytail: plain fetch, no library. If JS fails the browser posts the form and shows api/enquiry.js's own answer.
         document.getElementById('contact-form').addEventListener('submit', async function (e) {
           e.preventDefault();
           var btn = this.querySelector('.btn-submit'), status = document.getElementById('contact-status');

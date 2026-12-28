@@ -1,6 +1,7 @@
 # Prismatic Syntax
 
-Static site. No framework, no dependencies. Two entry pages share one stylesheet
+Static site plus one function that mails the contact form. No framework, one dependency
+(`nodemailer`, used only by that function). Two entry pages share one stylesheet
 (`studio.css`), the hero motion (`home.js`) and the hero's live WebGL prism, the
 logo's own shard splitting light (`prism.js`):
 
@@ -118,13 +119,27 @@ code change on launch day:
 
 `vercel.json` sends a Content-Security-Policy on every page: scripts and styles
 only from this site (inline allowed, because the pages use inline handlers), plus
-Whop's analytics host, fonts only from this site, form posts only to Formspree,
+Whop's analytics host, fonts only from this site, form posts only to this site,
 and no framing by other sites. **Adding a third-party script, embed, font, image host or form endpoint
 means adding it to that policy first**, or browsers silently block it; a booking
 calendar embed is the next thing that will need it. `.vercelignore` keeps build
 scripts, `lib/`, `tools/` and `.claude/` out of the deployment, because Vercel
-serves every file it uploads. Both contact forms carry Formspree's `_gotcha`
+serves every file it uploads. Both contact forms carry a hidden `_gotcha`
 honeypot, so bots that fill every field are dropped.
+
+## Contact forms
+
+Both forms post to `api/enquiry.js`, a Vercel function that mails the enquiry straight to
+info@prismaticsyntax.com over iCloud's outgoing mail server, with the visitor's address as
+reply-to. If the mail does not go, the visitor sees the email and WhatsApp fallback. It needs two
+environment variables in the Vercel project, and a redeploy after they change:
+
+- `MAIL_USER`: the full iCloud Mail address of the mailbox that sends.
+- `MAIL_PASSWORD`: an app-specific password made at account.apple.com, never the Apple Account
+  password. Changing the Apple Account password cancels it, and the forms stop sending until a
+  new one is set.
+
+`dev-server.mjs` does not run the function, so a form sent locally shows the fallback.
 
 ## Checks
 
@@ -135,6 +150,7 @@ node check-prices.mjs      # the rand package and retainer cards match lib/prici
 node check-menu-scroll.mjs # tapping a mobile menu link lands at the top of the new page
 node check-packages.mjs    # package cards render the features in lib/packages.js
 node check-build.mjs       # generated pages are current, and keep the promises we can keep
+node check-enquiry.mjs     # the contact form handler (run `npm install` once first)
 ```
 
 `check-build.mjs` also resolves every internal link against the real filesystem

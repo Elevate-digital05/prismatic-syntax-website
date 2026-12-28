@@ -6,7 +6,7 @@
    links on every page, no invented social proof, and no support claim wider
    than the hours actually worked.
    Run: node check-build.mjs */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { build } from './build.mjs';
 import { SERVICES, HOURS } from './lib/services.js';
@@ -525,10 +525,11 @@ console.log('ok whatsapp: every WhatsApp button is a plain link, nothing relies 
 /* ── no payments on the site ── Paystack was removed in September 2026: clients
    are invoiced directly. Nothing may take a card or call a payment API again. */
 for (const [name, page] of [['index.html', home], ['south-africa.html', saPage]]) {
-  assert.doesNotMatch(page, /js\.paystack\.co|PaystackPop|pk_(?:live|test)_|\/api\/|id="page-pay"/,
+  assert.doesNotMatch(page, /js\.paystack\.co|PaystackPop|pk_(?:live|test)_|\/api\/(?!enquiry")|id="page-pay"/,
     `${name}: takes payments on the site again; clients are invoiced directly`);
 }
-for (const gone of ['api', 'lib/paystack.js', 'setup-paystack-plans.mjs', '.well-known/apple-developer-merchantid-domain-association']) {
+assert.deepEqual(readdirSync('api'), ['enquiry.js'], 'api/ holds more than the contact form handler; the site takes no payments');
+for (const gone of ['lib/paystack.js', 'setup-paystack-plans.mjs', '.well-known/apple-developer-merchantid-domain-association']) {
   assert.ok(!existsSync(gone), `${gone} is back; the site no longer takes payments`);
 }
 console.log('ok no payments: no Paystack checkout, payment API or Apple Pay file');
@@ -552,6 +553,7 @@ for (const entry of ['*.mjs', 'lib/', 'tools/', '.claude/']) {
 }
 for (const [name, page] of [['index.html', home], ['south-africa.html', saPage]]) {
   assert.ok(page.includes('name="_gotcha"'), `${name}: the contact form lost its spam honeypot`);
+  assert.ok(page.includes('action="/api/enquiry"'), `${name}: the contact form no longer posts to api/enquiry.js`);
 }
 console.log('ok audit: dev server local-only, security headers set, hash parsing safe, tooling not deployed, forms trap spam');
 

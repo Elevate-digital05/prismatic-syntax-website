@@ -98,7 +98,8 @@ console.log(`ok pages: ${SERVICES.length} service pages carry legal links, meta,
     for (const m of page.matchAll(/SAST/g)) assert.equal(page.slice(m.index, m.index + 12), 'SAST (UTC+2)', at('names SAST without its UTC offset'));
     for (const [, name, amount] of page.matchAll(/<div class="tier-name">([^<]+)<\/div>\s*<div class="tier-price">([^<]+)/g)) {
       assert.match(amount, /^\$\d{1,3}(,\d{3})*\+?$/, at(`"${name}" is not a whole-dollar price: ${amount}`));
-      const listed = svc.slug === 'ecommerce' && name === 'Business' ? null : (USD_PACKAGES[name] ?? USD_RETAINERS[name]);
+      const listed = USD_PACKAGES[name] ?? USD_RETAINERS[name];
+      assert.notEqual(name, 'Premium', at('sells a Premium package, which has no USD price'));
       if (listed != null) assert.equal(amount.replace('+', ''), dollars(listed), at(`"${name}" is ${amount} but lib/pricing-usd.js lists ${dollars(listed)}`));
     }
   }
@@ -385,6 +386,8 @@ for (const [name, price] of usdSet) {
     `the homepage does not show ${name} at the price in lib/pricing-usd.js`);
 }
 if (usdSet.length === Object.keys(USD_PACKAGES).length) {
+  assert.deepEqual([...home.matchAll(/<h3 class="pkg-name">([^<]+)/g)].map(m => m[1]), Object.keys(USD_PACKAGES), 'the homepage shows different packages from lib/pricing-usd.js');
+  assert.deepEqual([...home.matchAll(/<h3 class="pkg-name">([^<]+)<\/h3><span class="pkg-tag">/g)].map(m => m[1]), ['Business'], 'Business is not the one recommended package on the homepage');
   assert.doesNotMatch(home, /quote-line/, 'every USD price is set but the homepage still shows the quote-on-call line');
 }
 console.log(usdSet.length ? `ok usd: ${usdSet.length} homepage prices match lib/pricing-usd.js` : 'ok usd: no prices set, homepage shows the quote-on-call line');

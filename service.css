@@ -59,7 +59,7 @@
 
 /* ── pricing: hairline columns, the recommended one marked in blue ── */
 .s-tiers { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); border-top: 1px solid var(--text); border-bottom: 1px solid var(--line); }
-.s-tiers.t2 { --cols: 2; } .s-tiers.t3 { --cols: 3; } .s-tiers.t4 { --cols: 4; }
+.s-tiers.t1 { --cols: 1; } .s-tiers.t2 { --cols: 2; } .s-tiers.t3 { --cols: 3; } .s-tiers.t4 { --cols: 4; }
 .tier { display: flex; flex-direction: column; padding: 28px 28px 32px 0; }
 .tier + .tier { padding-left: 28px; border-left: 1px solid var(--line); }
 .tier.rec { box-shadow: inset 0 3px 0 var(--blue); }
@@ -73,6 +73,7 @@
 .tier-feats { flex: 1; margin: 20px 0 28px; }
 .tier-feats li { position: relative; padding: 6px 0 6px 20px; font-size: var(--fs-small); color: var(--grey); }
 .tier-feats li::before { content: ''; position: absolute; left: 0; top: 14px; width: 8px; height: 1.5px; background: var(--blue); }
+@media (min-width: 761px) { .t1 .tier-feats { columns: 2; } .t1 .tier-feats li { break-inside: avoid; } }
 .tier .btn { align-self: flex-start; }
 .tbc { color: var(--grey); }
 

@@ -215,9 +215,10 @@ function intlService(svc) {
       ...svc.pricing,
       lead: o.pricing.lead,
       note: o.pricing.note,
-      tiers: svc.pricing.tiers.map(t => {
+      spotlight: o.pricing.spotlight,
+      tiers: svc.pricing.tiers.filter(t => o.pricing.prices[t.name] !== null).map(t => {
         if (!(t.name in o.pricing.prices)) at(`no USD price for "${t.name}"`);
-        return { ...t, price: o.pricing.prices[t.name], period: swap(t.period), feats: o.pricing.feats?.[t.name] || t.feats };
+        return { ...t, price: o.pricing.prices[t.name], period: o.pricing.periods?.[t.name] || swap(t.period), feats: o.pricing.feats?.[t.name] || t.feats };
       }),
     },
     faqs: svc.faqs.map(f => { const r = o.faqs?.[f.q] || f; return { q: r.q, a: swap(r.a) }; }),
@@ -252,9 +253,11 @@ function renderPage(svc, all, R = ZA) {
   const who = svc.who.map(([lead, rest]) =>
     `        <li><strong>${esc(lead)}</strong> <span>${esc(rest)}</span></li>`).join('\n');
 
+  // A lone tier has nothing to be recommended over.
+  const tagged = t => t.rec && svc.pricing.tiers.length > 1;
   const tiers = svc.pricing.tiers.map(t => `
-        <div class="tier${t.rec ? ' rec' : ''}">
-          <div class="tier-top"><div class="tier-name">${esc(t.name)}</div>${t.rec ? '<span class="tier-tag">Recommended</span>' : ''}</div>
+        <div class="tier${t.rec ? ' rec' : ''}${t.rec && svc.pricing.spotlight ? ' spot' : ''}">
+          <div class="tier-top"><div class="tier-name">${esc(t.name)}</div>${tagged(t) ? '<span class="tier-tag">Recommended</span>' : ''}</div>
           <div class="tier-price">${price(t.price, { service: svc.name, tier: t.name }, R.money)}${t.plus ? '+' : ''}${t.per ? `<span class="tier-per"> /${t.per}</span>` : ''}</div>
           <div class="tier-period">${esc(t.period)}</div>
           <p class="tier-desc">${esc(t.desc)}</p>
@@ -422,7 +425,7 @@ ${who}
   <div class="block" id="pricing">
     <div class="wrap">
       <div class="block-head s-head"><h2 class="h2">What it costs</h2><p class="block-note">${esc(svc.pricing.lead)}${R.vat}</p></div>
-      <div class="s-tiers t${svc.pricing.cols}">${tiers}
+      <div class="s-tiers t${svc.pricing.tiers.length}">${tiers}
       </div>
       <p class="fine">${svc.pricing.note ? svc.pricing.note + ' ' : ''}${NO_CONCEPT_OFFER.has(svc.slug) ? '' : "Not sure yet? We'll build your homepage concept free, and you owe nothing if you don't go ahead."}</p>
     </div>
@@ -540,7 +543,7 @@ function renderMenu(all, R = ZA) {
     const tiers = svc.pricing.tiers.map(t => `
           <div class="m-tier${t.rec ? ' rec' : ''}">
             <div class="m-tier-top">
-              <span class="m-tier-name">${esc(t.name)}${t.rec ? '<span class="m-rec">Recommended</span>' : ''}</span>
+              <span class="m-tier-name">${esc(t.name)}${t.rec && svc.pricing.tiers.length > 1 ? '<span class="m-rec">Recommended</span>' : ''}</span>
               <span class="m-tier-price">${price(t.price, { service: svc.name, tier: t.name }, R.money)}${t.plus ? '+' : ''}${t.per ? `<span class="m-per">/${t.per}</span>` : ''}</span>
             </div>
             <div class="m-tier-period">${esc(t.period)}</div>
@@ -804,7 +807,7 @@ const mobServices = SERVICES.map(s =>
 // changed when it did not, and they stop believing the field.
 const SERVICES_LASTMOD = '2026-12-22';
 
-const INTL_LASTMOD = '2026-12-22';
+const INTL_LASTMOD = '2026-12-29';
 
 const sitemapEntries = [...SERVICES.map(s => [ZA.path(s.slug), SERVICES_LASTMOD]),
                         ...SERVICES.map(s => [INTL_R.path(s.slug), INTL_LASTMOD])].map(([path, lastmod]) => `  <url>
@@ -847,10 +850,10 @@ const careTiers = intlService(SERVICES.find(s => s.slug === 'maintenance')).pric
 const intlPricing = usdMissing.length
   ? `      <p class="lead quote-line">Every project is quoted after a short call.</p>
       <div><a class="btn" href="#contact">Get your free concept</a></div>`
-  : `      <div class="pkgs">
+  : `      <div class="pkgs t3">
 ${Object.entries(USD_PACKAGES).map(([name, price]) => {
   const tier = SERVICES.find(s => s.slug === 'web-design').pricing.tiers.find(x => x.name === name);
-  return `        <article class="pkg${tier.rec ? ' is-rec' : ''}">` +
+  return `        <article class="pkg${tier.rec ? ' is-rec spot' : ''}">` +
     `<div class="pkg-top"><h3 class="pkg-name">${esc(name)}</h3>${tier.rec ? '<span class="pkg-tag">Recommended</span>' : ''}</div>` +
     `<div class="p-amount">${usd(price)}${tier.plus ? '<span class="p-plus">+</span>' : ''}</div>` +
     `<div class="pkg-period">${esc(tier.period.replace('once-off', 'one-off'))}</div><p class="pkg-for">${esc(tier.desc)}</p>` +
@@ -864,7 +867,7 @@ ${Object.entries(USD_PACKAGES).map(([name, price]) => {
         <div class="care-head"><h3 class="care-h">After launch</h3><p class="care-sub">A monthly retainer from ${usd(USD_RETAINER_FROM)} covers hosting and keeps the site updated, backed up and secure. Each package has a matching plan, and you can cancel any time with 30 days' notice.</p></div>
 ${careTiers.map(t => `        <div class="care-row${t.rec ? ' is-rec' : ''}">` +
     `<div class="m-name">${esc(t.name)}</div><div class="m-price">${usd(USD_RETAINERS[t.name])}${t.plus ? '+' : ''}<span> /mo</span></div>` +
-    `<div class="care-pair">${esc(t.period.replace(/^pairs/, 'Pairs'))}${t.rec ? '<span class="pkg-tag">Recommended</span>' : ''}</div>` +
+    `<div class="care-pair">${esc(t.period.replace(/^[a-z]/, c => c.toUpperCase()))}${t.rec ? '<span class="pkg-tag">Recommended</span>' : ''}</div>` +
     `<p class="care-desc">${esc(t.desc)}</p>` +
     `<ul class="care-feats">${t.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` +
     `<a class="care-cta" href="#contact" data-package="${attr(t.name)}">Ask about ${esc(t.name)} <span aria-hidden="true">→</span></a></div>`).join('\n')}

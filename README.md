@@ -29,7 +29,7 @@ homepage's services list, deliberately without links or prices) and into
 `sitemap.xml`. Everything outside those markers is hand-written and safe to
 edit.
 
-`lib/packages.js` does the same for the four website packages: `build.mjs` bakes
+`lib/packages.js` does the same for the website packages (four in rand, three in USD, which has no Premium): `build.mjs` bakes
 each feature list into the package cards, so a crawler reads them in the HTML
 rather than after a script runs. They were hand-written in two places once and drifted far
 enough to sell an account manager who did not exist.
@@ -164,7 +164,7 @@ the homepage, `en-ZA` for `/south-africa`), and the service pages and blog posts
 which are written for South African trades, never link to the homepage. The way
 across is "International →" in the nav of `/south-africa`, and "South Africa →" in
 the footer of the homepage. It left the homepage's nav in December 2026, because
-it showed overseas buyers the same packages at about a quarter of the price.
+it showed overseas buyers the same packages at a much lower price.
 
 ## Analytics
 
